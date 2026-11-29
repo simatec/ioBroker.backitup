@@ -66,6 +66,8 @@ When you allow iobroker GmbH to collect diagnostic data, then also your installa
 ## Changelog
 ### **WORK IN PROGRESS**
 * (bluefox) Added the message "help": a description of all messages for AI agents (e.g. pi-agent), and common.supportedMessages.help
+* (hobbyquaker) backup openccu-lite through its backup API
+* (simatec) Dependencies updated
 
 ### 5.0.2 (2026-11-15)
 * (simatec) Tab: download and restore from the recent backups also find backups on the storages (NAS, cloud)
