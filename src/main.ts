@@ -10,6 +10,7 @@ import * as schedule from 'node-schedule';
 
 import * as tools from './lib/tools';
 import executeScripts from './lib/execute';
+import { abortOpenccuLiteBackups } from './lib/scripts/40-ccu';
 import * as systemCheck from './lib/systemCheck';
 import TokenRefresher from './lib/tokenRefresher';
 
@@ -182,6 +183,13 @@ class BackItUp extends Adapter {
 
     // is called when adapter shuts down - callback has to be called under any circumstances!
     private onUnload(callback: () => void): void {
+        // an openccu-lite backup in progress stops, and the job it started is cancelled on the system
+        let stopping: Promise<void> = Promise.resolve();
+        try {
+            stopping = abortOpenccuLiteBackups();
+        } catch (e) {
+            this.log.debug(`openccu-lite backups could not be stopped: ${e}`);
+        }
         try {
             this.dropBoxTokenRefresher?.destroy();
             this.log.info('cleaned everything up...');
@@ -219,7 +227,12 @@ class BackItUp extends Adapter {
         } catch (e) {
             console.log(`Cannot unload: ${e}`);
         }
-        callback();
+        // the cancel request is short; the callback follows it, or at the latest after 2 seconds
+        const timeout = new Promise<void>(resolve => setTimeout(resolve, 2000));
+        void Promise.race([stopping, timeout]).then(
+            () => callback(),
+            () => callback(),
+        );
     }
 
     private async onMessage(obj: ioBroker.Message): Promise<void> {

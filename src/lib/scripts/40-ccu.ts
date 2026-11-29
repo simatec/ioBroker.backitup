@@ -260,6 +260,18 @@ interface LiteJob {
     code?: string;
 }
 
+/** what stops each openccu-lite backup in progress; the adapter's unload calls them */
+const liteRuns = new Set<() => Promise<void>>();
+
+/**
+ * Stops every openccu-lite backup in progress when the adapter unloads: the wait for the job and the
+ * download end at once, and a job this adapter started is cancelled on the system, so it is not left
+ * running there and the next run does not join it or get a 409.
+ */
+export async function abortOpenccuLiteBackups(): Promise<void> {
+    await Promise.all([...liteRuns].map(stop => stop()));
+}
+
 /**
  * The version in openccu-lite's file name `<hostname>-<version>-YYYY-MM-DD-HHMM.sbk[.age]`, which is
  * the name the CCU's createBackup.sh gives a backup.
@@ -337,17 +349,26 @@ async function startOpenccuLiteBackup(ctx: BackItUpContext, options: CcuOptions)
     let jobId = '';
     let ownJob = false;
     let fileName = '';
+    // ends the API requests, the waits and the download when the adapter unloads
+    const abort = new AbortController();
+    const { signal } = abort;
+    const STOPPED = 'stopped: the adapter is shutting down';
 
-    const fail = async (message: string): Promise<string> => {
-        const text = `openccu-lite: ${message}`;
+    // the system keeps a prepared backup for 30 minutes; one we give up on is cancelled at once
+    const cancelJob = async (timeout: number): Promise<void> => {
         if (jobId && ownJob) {
-            // the system keeps a prepared backup for 30 minutes; one we give up on is cancelled at once
+            const id = jobId;
+            jobId = '';
             try {
-                await api.delete(`${base}/backup/prepare/${encodeURIComponent(jobId)}`, { timeout: 20000 });
+                await api.delete(`${base}/backup/prepare/${encodeURIComponent(id)}`, { timeout });
             } catch {
                 // ignore
             }
         }
+    };
+    const fail = async (message: string): Promise<string> => {
+        const text = `openccu-lite: ${signal.aborted ? STOPPED : message}`;
+        await cancelJob(20000);
         if (fileName) {
             try {
                 unlinkSync(fileName);
@@ -367,7 +388,30 @@ async function startOpenccuLiteBackup(ctx: BackItUpContext, options: CcuOptions)
         }
         return fail(`HTTP ${status} from the system`);
     };
-    const sleep = (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms));
+    // the adapter's timers, which it clears when it unloads; the unload also ends the wait at once
+    const sleep = (ms: number): Promise<void> =>
+        new Promise(resolve => {
+            if (signal.aborted) {
+                resolve();
+                return;
+            }
+            const adapter = ctx.adapter;
+            const timer: { id?: ioBroker.Timeout | NodeJS.Timeout } = {};
+            const onAbort = (): void => {
+                if (adapter) {
+                    adapter.clearTimeout(timer.id as ioBroker.Timeout | undefined);
+                } else {
+                    clearTimeout(timer.id as NodeJS.Timeout | undefined);
+                }
+                resolve();
+            };
+            const wake = (): void => {
+                signal.removeEventListener('abort', onAbort);
+                resolve();
+            };
+            signal.addEventListener('abort', onAbort, { once: true });
+            timer.id = adapter ? adapter.setTimeout(wake, ms) : setTimeout(wake, ms);
+        });
 
     if (!host) {
         return fail('no host configured');
@@ -379,16 +423,26 @@ async function startOpenccuLiteBackup(ctx: BackItUpContext, options: CcuOptions)
     const deadline = Date.now() + LITE_PREPARE_TIMEOUT;
     let prepared = true;
 
+    const stop = async (): Promise<void> => {
+        abort.abort();
+        // the adapter is going away: a short wait for the DELETE, the controller ends the process soon
+        await cancelJob(2000);
+    };
+    liteRuns.add(stop);
+
     try {
         // 1. the system builds the backup as a job of its own
-        let res = await api.post(`${base}/backup/prepare`);
+        let res = await api.post(`${base}/backup/prepare`, undefined, { signal });
         while (res.status === 409) {
             // backup-busy: a cancelled backup is still finishing on the system
             if (Date.now() > deadline) {
                 return fail('the system was still finishing a cancelled backup (HTTP 409)');
             }
             await sleep(LITE_POLL_INTERVAL);
-            res = await api.post(`${base}/backup/prepare`);
+            if (signal.aborted) {
+                return fail(STOPPED);
+            }
+            res = await api.post(`${base}/backup/prepare`, undefined, { signal });
         }
         if (res.status === 404 || res.status === 405) {
             prepared = false;
@@ -406,6 +460,9 @@ async function startOpenccuLiteBackup(ctx: BackItUpContext, options: CcuOptions)
             // 202: this run started the job, 200: it joined one that was running already
             ownJob = res.status === 202;
             ctx.log.debug(`openccu-lite: backup job ${jobId} ${ownJob ? 'started' : 'joined'}`);
+            if (signal.aborted) {
+                return fail(STOPPED);
+            }
 
             let errors = 0;
             for (;;) {
@@ -433,12 +490,18 @@ async function startOpenccuLiteBackup(ctx: BackItUpContext, options: CcuOptions)
                     return fail(`the system had not finished the backup after ${LITE_PREPARE_TIMEOUT / 60000} minutes`);
                 }
                 await sleep(LITE_POLL_INTERVAL);
+                if (signal.aborted) {
+                    return fail(STOPPED);
+                }
 
                 let status = 0;
                 try {
-                    res = await api.get(`${base}/backup/prepare/${encodeURIComponent(jobId)}`);
+                    res = await api.get(`${base}/backup/prepare/${encodeURIComponent(jobId)}`, { signal });
                     status = res.status;
                 } catch (err) {
+                    if (signal.aborted) {
+                        return fail(STOPPED);
+                    }
                     ctx.log.debug(`openccu-lite: asking for the backup job failed: ${(err as Error).message}`);
                 }
                 if (status === 200) {
@@ -473,7 +536,7 @@ async function startOpenccuLiteBackup(ctx: BackItUpContext, options: CcuOptions)
                     resolve(r);
                 }
             };
-            const request = https.get(url, { agent, headers }, response => {
+            const request = https.get(url, { agent, headers, signal }, response => {
                 if (response.statusCode !== 200) {
                     response.resume();
                     done({ status: response.statusCode });
@@ -555,6 +618,8 @@ async function startOpenccuLiteBackup(ctx: BackItUpContext, options: CcuOptions)
         return message;
     } catch (err) {
         return fail((err as Error).message || String(err));
+    } finally {
+        liteRuns.delete(stop);
     }
 }
 
