@@ -505,6 +505,9 @@ async function startOpenccuLiteBackup(ctx: BackItUpContext, options: CcuOptions)
                 });
                 writeStream.on('error', err => {
                     failed = failed || `write error: ${err.message}`;
+                    // pipe() only unpipes: without this the paused response would hold the connection
+                    // (and the system's download) open until the idle timeout
+                    request.destroy();
                 });
                 writeStream.on('close', () => {
                     if (failed) {
