@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "backitup",
-    "version": "5.0.2",
+    "version": "5.0.3",
     "news": {
+      "5.0.3": {
+        "en": "Added the message \"help\": a description of all messages for AI agents (e.g. pi-agent), and common.supportedMessages.help\nbackup openccu-lite through its backup API\nDependencies updated",
+        "de": "Nachricht „help“ hinzugefügt: Beschreibung aller Nachrichten für KI-Agenten (z. B. pi-agent) und common.supportedMessages.Help\nBackup OpenCCU-Lite über seine Backup-API\nAbhängigkeiten aktualisiert",
+        "ru": "Добавлено сообщение «help»: описание всех сообщений для агентов искусственного интеллекта (например, pi-agent) и common.supportedMessages.help\nрезервное копирование openccu-lite через API резервного копирования\nОбновлены зависимости",
+        "pt": "Adicionou a mensagem “help”: uma descrição de todas as mensagens dos agentes de IA (p. ex. pi-agent) e common.supportedMessages.help\nopenccu-lite por meio de sua API de backup\nDependências atualizadas",
+        "nl": "Het bericht „help” toegevoegd: een beschrijving van alle berichten voor AI-agenten (bijv. pi-agent) en Common.SupportedMessages.help\nmaak een back-up van openccu-lite via de back-up API\nAfhankelijkheden bijgewerkt",
+        "fr": "Ajout du message « help » : description de tous les messages des agents IA (p.ex. pi-agent) et common.supportedMessages.help\nsauvegardez Openccu-Lite via son API de sauvegarde\nDépendances mises à jour",
+        "it": "Aggiunto «help»: una descrizione di tutti i messaggi per gli agenti AI (ad es. pi-agent) e common.supportedmessages.help\nbackup openccu-lite tramite la sua API\nDipendenze aggiornate",
+        "es": "Añadió el mensaje «help»: una descripción de todos los mensajes de los agentes de IA (p. ej. pi-agent) y common.SupportedMessages.Help\nrespalde openccu-lite a través de su API de respaldo\nDependencias actualizadas",
+        "pl": "Dodano komunikat „help”: opis wszystkich wiadomości dla agentów AI (np. pi-agent) oraz common.supportedMessages.help\nkopia zapasowa openccu-lite za pośrednictwem interfejsu API kopii zapasowej\nZaktualizowano zależności",
+        "uk": "Додано повідомлення «help»: опис всіх повідомлень для агентів AI (наприклад, pi-agent) та common.supportedMessages.help\nрезервне копіювання openccu-lite через API резервного копіювання\nЗалежності оновлені",
+        "zh-cn": "添加了 “帮助” 消息：对 AI 代理（例如 pi-agent）的所有消息的描述，以及 common.supportedMessages.Help\n通过其备份 API 备份 openccu-lite\n依赖关系已更新"
+      },
       "5.0.2": {
         "en": "Tab: download and restore from the recent backups also find backups on the storages (NAS, cloud)\nTab: only one link to the backup history\nFix notification: the NAS server is only shown for CIFS and NFS\nSlave instances that no longer exist are shown in the log and skipped\nCompact mode disabled\nDependabot: only patch updates for typescript\nDependencies updated",
         "de": "Tab: Letzte Backups herunterladen und wiederherstellen, auch im Speicher suchen (NAS, Cloud)\nTab: Nur ein Link zur Backup-Historie\nFix: Der NAS-Server wird nur für CIFS und NFS angezeigt\nVerfallene Slave-Instanzen werden im Log angezeigt und übersprungen\nKompaktmodus aus\nDependabot: Nur Patch-Updates für Typoskript\nAbhängigkeiten aktualisiert",
@@ -80,19 +93,6 @@
         "pl": "Napraw kartę kopii zapasowej\nzależności zaktualizowane",
         "uk": "Виправити вкладку резервного копіювання\nзалежності оновлено",
         "zh-cn": "修复备份选项卡\n依赖项已更新"
-      },
-      "4.0.1": {
-        "en": "Fix Backitup Tab",
-        "de": "Fix Backitup Tab",
-        "ru": "Скачать Backitup Tab",
-        "pt": "Corrigir aba de backup",
-        "nl": "Tabblad Backitup herstellen",
-        "fr": "Correction de l'onglet Sauvegarde",
-        "it": "Fissare la scheda di backup",
-        "es": "Tab de respaldo fijo",
-        "pl": "Fix Backitup Tab",
-        "uk": "Виправлення резервного копіювання вкладки",
-        "zh-cn": "修复备份标签"
       }
     },
     "titleLang": {
@@ -141,8 +141,8 @@
     "icon": "backitup.svg",
     "messagebox": true,
     "supportedMessages": {
-        "help": true,
-        "custom": true
+      "help": true,
+      "custom": true
     },
     "stopBeforeUpdate": true,
     "connectionType": "local",

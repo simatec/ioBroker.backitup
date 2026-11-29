@@ -64,7 +64,7 @@ When you allow iobroker GmbH to collect diagnostic data, then also your installa
 <!-- ### **WORK IN PROGRESS** -->
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 5.0.3 (2026-11-29)
 * (bluefox) Added the message "help": a description of all messages for AI agents (e.g. pi-agent), and common.supportedMessages.help
 * (hobbyquaker) backup openccu-lite through its backup API
 * (simatec) Dependencies updated
@@ -108,11 +108,6 @@ When you allow iobroker GmbH to collect diagnostic data, then also your installa
 * (bluefox) Fix path
 * (simatec) dependencies updated
 * (simatec) Adaptercheck for Node.js 26 added
-
-### 4.0.3 (2026-08-22)
-* (simatec) Fix signed FTP Certificates
-* (simatec) Fix Backup Timeout
-* (simatec) Fix lint check
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 

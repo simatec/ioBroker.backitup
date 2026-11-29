@@ -1,8 +1,13 @@
 ## Changelog
+## 4.0.3 (2026-08-22)
+* (simatec) Fix signed FTP Certificates
+* (simatec) Fix Backup Timeout
+* (simatec) Fix lint check
+
+
 ## 4.0.2 (2026-08-18)
 * (simatec) Fix Backitup Tab
 * (simatec) dependencies updated
-
 
 ## 4.0.1 (2026-08-07)
 * (simatec) Fix Backitup Tab
