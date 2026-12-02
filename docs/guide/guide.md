@@ -119,16 +119,19 @@ Die InfluxdB Instanz(en) sind in den Stop-Zustand zu versetzen.
 
 **Restore influxdb2**
 
-Durch das ioBroker-Restore befinden sich nicht mehr nutzbare Token in der InfluxdB (All-Access) und ioBroker.backitup (Admin) Instanz.
+Nach dem ioBroker-Restore stehen in der Instanz des InfluxDB-Adapters und in der Instanz von ioBroker.backitup (Operator-Token) noch die Tokens der alten InfluxDB. Die neu installierte InfluxDB kennt diese Tokens nicht, sie müssen deshalb ersetzt werden.
 
 Man beginnt nun mit der Installation von InfluxdB2 auf dem System nach allg. bekannten Weg.
+
+> [!WARNING]
+> Ab InfluxDB 2.9 lässt sich der Operator-Token nach der Ersteinrichtung nicht mehr auslesen. Den Token, den die Oberfläche bei der Ersteinrichtung anzeigt, deshalb sofort kopieren und aufbewahren. Er wird weiter unten in ioBroker.backitup eingetragen.
  
 Bei der Neuinstallation ist kein Bucket neu anzulegen bzw. mindestens ein neuer Bucketname zu wählen.
 ioBroker.backitup löscht/ergänzt/überschreibt etc. aktuell **kein** Bucket mit identischem Namen beim Restore.
 
 In der Access-Verwaltung von Influxdb2 ist ein Token für den Zugriff von ioBroker anzulegen und diesen in die InfluxdB-Instanz einzutragen.
 
-Nun benötigen wir für den ioBroker.backitup Adapter den neuen Operator-Token, welcher z.B. über die Linux-Kommandozeile durch 
+Nun benötigen wir für den ioBroker.backitup Adapter den neuen Operator-Token, welcher bis InfluxDB 2.8 z.B. über die Linux-Kommandozeile durch 
 
 ```influx auth list -t <ein all access token>```
 
@@ -203,7 +206,11 @@ _[Zurück zum Anfang](#start-of-content)_
 ---
 
 
-# Token für InfluxDB 2.x Backup richtig erstellen
+# Operator-Token für das InfluxDB-2.x-Backup auslesen
+
+> [!WARNING]
+> Ab InfluxDB 2.9 lässt sich der Operator-Token nicht mehr auslesen. Die InfluxDB speichert Tokens ab dieser Version nur noch als Hash, `influx auth list` gibt sie nicht mehr aus. Das gilt auch für 2.8, wenn dort die Option `--use-hashed-tokens` eingeschaltet ist.
+> Die folgende Anleitung funktioniert nur mit älteren Versionen. Wer ein Update auf 2.9 plant, liest den Token am besten vorher aus.
 
 Das Backup einer influxDB v2.x lässt sich nur mit einem Operator-Token (manchmal auch als Master-Token bezeichnet) durchführen.
 Dieses wird während der Installation von influxDB erstellt. 
