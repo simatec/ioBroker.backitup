@@ -1130,7 +1130,8 @@ class BackItUp extends Adapter {
         };
 
         let accessToken: string | undefined = '';
-        if (this.config.dropboxEnabled) {
+        // A custom token is used as it is: the refresher would overwrite it with the OAuth tokens
+        if (this.config.dropboxEnabled && this.config.dropboxTokenType !== 'custom') {
             this.dropBoxTokenRefresher = new TokenRefresher(
                 this,
                 'info.dropboxTokens',

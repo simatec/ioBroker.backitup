@@ -162,7 +162,16 @@ export async function run(props: BackItUpProps<DropboxUploadOptions>): Promise<v
     // Token refresh
     const db_accessToken = options.accessToken || '';
 
-    if (!db_accessToken || !ctx.fileNames.length) {
+    if (!ctx.fileNames.length) {
+        return;
+    }
+
+    if (!db_accessToken) {
+        // Report it, so the history and notifications do not show a successful upload
+        const message =
+            'No valid Dropbox access token available, backup was not uploaded. Please check the authorization in the adapter settings';
+        ctx.log.error(`Dropbox: ${message}`);
+        ctx.errors.dropbox = message;
         return;
     }
 
