@@ -167,6 +167,7 @@ class TokenRefresher {
             if (this.accessToken !== currentTokens) {
                 // a new authorization arrived meanwhile: it wins
                 this.adapter.log.debug(`Tokens for ${this.name} changed during refresh, result discarded`);
+                this.scheduleRefresh(Math.min(Math.max(this.expiresIn() - REFRESH_MARGIN, 0), MAX_CHECK_INTERVAL));
                 return;
             }
 
@@ -176,6 +177,12 @@ class TokenRefresher {
 
             this.scheduleRefresh(Math.min(Math.max(this.expiresIn() - REFRESH_MARGIN, 0), MAX_CHECK_INTERVAL));
         } catch (error) {
+            if (this.accessToken !== currentTokens) {
+                // a new authorization arrived meanwhile: check the new tokens right away
+                this.adapter.log.debug(`Tokens for ${this.name} changed during refresh, retrying with the new tokens`);
+                this.scheduleRefresh(0);
+                return;
+            }
             this.failedAttempts++;
             const status = axios.isAxiosError(error) ? error.response?.status : undefined;
             const rejected = status === 400 || status === 401 || status === 403;
