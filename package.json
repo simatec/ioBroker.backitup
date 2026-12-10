@@ -57,7 +57,7 @@
     "@googleapis/drive": "^27.1.0",
     "@iobroker/adapter-core": "^3.4.3",
     "@iobroker/js-controller-common": "^7.2.5",
-    "axios": "^1.21.1",
+    "axios": "^1.22.0",
     "cors": "^2.8.6",
     "cron-parser": "^5.10.7",
     "dropbox": "10.66.0",
