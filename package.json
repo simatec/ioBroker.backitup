@@ -65,7 +65,7 @@
     "fs-extra": "^11.4.1",
     "ftp": "^0.3.10",
     "google-auth-library": "^11.3.4",
-    "mqtt": "^5.16.1",
+    "mqtt": "^5.17.0",
     "multer": "^2.5.0",
     "node-schedule": "^2.1.2",
     "node-wol": "^0.1.1",
