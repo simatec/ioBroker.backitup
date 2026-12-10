@@ -10,81 +10,96 @@ interface AccessTokens {
     access_token_expires_on?: string;
 }
 
+/** Refresh this long before the access token expires */
+const REFRESH_MARGIN = 300_000; // 5 minutes
+/** Longest wait before the next scheduled check while the token is valid */
+const MAX_CHECK_INTERVAL = 600_000; // 10 minutes
+/** Quick retries after a failed refresh, before backing off */
+const QUICK_RETRIES = 5;
+const QUICK_RETRY_DELAY = 30_000; // 30 seconds
+/** Upper limit of the backoff for temporary errors (network, DNS, 5xx) */
+const MAX_RETRY_DELAY = 1_800_000; // 30 minutes
+/** Retry interval when the OAuth service rejected the refresh token */
+const REJECTED_RETRY_DELAY = 3_600_000; // 1 hour
+/** Timeout of one request to the OAuth service */
+const REQUEST_TIMEOUT = 30_000;
+
 class TokenRefresher {
     adapter: ioBroker.Adapter;
     stateName: string;
     refreshTokenTimeout: ioBroker.Timeout | undefined;
     accessToken: AccessTokens | undefined;
-    refreshToken: string | undefined;
     url: string;
     readyPromise: Promise<void>;
     name: string;
+    /** the refresh request in flight, shared by all callers */
+    private refreshPromise: Promise<void> | null = null;
+    /** failed refresh attempts in a row */
+    private failedAttempts = 0;
+    private destroyed = false;
 
     constructor(adapter: ioBroker.Adapter, stateName: string, oauthURL: string) {
         this.adapter = adapter;
         this.stateName = stateName;
         this.url = oauthURL;
         this.name = stateName.replace('info.', '').replace('Tokens', '').replace('tokens', '');
-        this.readyPromise = this.adapter.getStateAsync(this.stateName).then(async state => {
-            await this.adapter
-                .subscribeStatesAsync(this.stateName)
-                .catch(error => this.adapter.log.error(`Cannot read tokens: ${error}`));
+        this.readyPromise = this.adapter
+            .getStateAsync(this.stateName)
+            .then(async state => {
+                await this.adapter
+                    .subscribeStatesAsync(this.stateName)
+                    .catch(error => this.adapter.log.error(`Cannot read tokens: ${error}`));
 
-            if (state?.val) {
-                this.accessToken = JSON.parse(state.val as string);
-                this.refreshToken = this.accessToken?.refresh_token;
-                if (
-                    this.accessToken?.access_token_expires_on &&
-                    new Date(this.accessToken.access_token_expires_on).getTime() < Date.now()
-                ) {
-                    this.adapter.log.error('Access token is expired. Please make a authorization again');
+                if (state?.val) {
+                    this.accessToken = JSON.parse(state.val as string);
+                    if (this.isExpired()) {
+                        // Not fatal: the refresh token is usually still valid, refreshTokens() below renews it
+                        this.adapter.log.info(`Access token for ${this.name} is expired and will be refreshed`);
+                    } else {
+                        this.adapter.log.debug(`Access token for ${this.name} found`);
+                    }
+                } else if (adapter.config.dropboxAccessJson) {
+                    adapter.log.warn('Your token will be updated');
+                    const response = await axios.post(
+                        this.url,
+                        { refresh_token: adapter.config.dropboxAccessJson },
+                        { timeout: REQUEST_TIMEOUT },
+                    );
+                    const tokens: AccessTokens | undefined = response.data;
+                    if (tokens?.access_token) {
+                        tokens.refresh_token ||= adapter.config.dropboxAccessJson;
+                        await this.storeTokens(tokens);
+                        this.adapter.log.debug(`accessToken for ${this.name} updated`);
+                    } else {
+                        this.adapter.log.error(`No accessToken for ${this.name} could be refreshed`);
+                    }
+                    // clear old tokens
+                    const obj = await adapter.getForeignObjectAsync(`system.adapter.${adapter.namespace}`);
+                    if (obj) {
+                        obj.native.dropboxAccessJson = '';
+                        await adapter.setForeignObjectAsync(`system.adapter.${adapter.namespace}`, obj);
+                    }
                 } else {
-                    this.adapter.log.debug(`Access token for ${this.name} found`);
+                    this.adapter.log.error(`No accessToken for ${this.name} found`);
                 }
-            } else if (adapter.config.dropboxAccessJson) {
-                adapter.log.warn('Your token will be updated');
-                const response = await axios.post(this.url, { refresh_token: adapter.config.dropboxAccessJson });
-                if (response.status !== 200) {
-                    this.adapter.log.error(`Cannot refresh tokens: ${response.statusText}`);
-                    return;
-                }
-                // save new tokens
-                this.accessToken = response.data;
-                if (this.accessToken) {
-                    this.accessToken.access_token_expires_on = new Date(
-                        Date.now() + (this.accessToken.expires_in as number) * 1_000,
-                    ).toISOString();
-                    await this.adapter.setState(this.stateName, JSON.stringify(this.accessToken), true);
-                    this.adapter.log.debug(`accessToken for ${this.name} updated`);
-                } else {
-                    this.adapter.log.error(`No accessToken for ${this.name} could be refreshed`);
-                }
-                // clear old tokens
-                const obj = await adapter.getForeignObjectAsync(`system.adapter.${adapter.namespace}`);
-                if (obj) {
-                    obj.native.dropboxAccessJson = '';
-                    await adapter.setForeignObjectAsync(`system.adapter.${adapter.namespace}`, obj);
-                }
-            } else {
-                this.adapter.log.error(`No accessToken for ${this.name} found`);
-            }
 
-            return this.refreshTokens().catch(error => this.adapter.log.error(`Cannot refresh tokens: ${error}`));
-        });
+                return this.refreshTokens().catch(error => this.adapter.log.error(`Cannot refresh tokens: ${error}`));
+            })
+            .catch(error => this.adapter.log.error(`Cannot initialize tokens for ${this.name}: ${error}`));
     }
 
     destroy(): void {
-        if (this.refreshTokenTimeout) {
-            this.adapter.clearTimeout(this.refreshTokenTimeout);
-            this.refreshTokenTimeout = undefined;
-        }
+        this.destroyed = true;
+        this.clearRefreshTimeout();
     }
 
     onStateChange(id: string, state: ioBroker.State | null | undefined): void {
         if (state?.ack && id.endsWith(`.${this.stateName}`)) {
             if (JSON.stringify(this.accessToken) !== state.val) {
                 try {
+                    // new authorization (or tokens written from outside): start over
                     this.accessToken = JSON.parse(state.val as string);
+                    this.failedAttempts = 0;
                     this.refreshTokens().catch(error => this.adapter.log.error(`Cannot refresh tokens: ${error}`));
                 } catch (error) {
                     this.adapter.log.error(`Cannot parse tokens: ${error}`);
@@ -100,86 +115,126 @@ class TokenRefresher {
             this.adapter.log.error(`No accessToken for ${this.name} found`);
             return undefined;
         }
-        if (
-            !this.accessToken.access_token_expires_on ||
-            new Date(this.accessToken.access_token_expires_on).getTime() < Date.now()
-        ) {
-            this.adapter.log.error('Access token is expired. Please make a authorization again');
+        if (this.expiresIn() <= REFRESH_MARGIN && this.accessToken.refresh_token) {
+            // expired or about to expire: try to renew it right now instead of giving up
+            await this.refreshTokens().catch(error => this.adapter.log.error(`Cannot refresh tokens: ${error}`));
+        }
+        if (!this.accessToken?.access_token || this.isExpired()) {
+            this.adapter.log.error(
+                `Access token for ${this.name} is expired and could not be refreshed. If this persists, please make an authorization again`,
+            );
             return undefined;
         }
         return this.accessToken.access_token;
     }
 
-    async refreshTokens(retriesLeft = 5): Promise<void> {
+    /**
+     * Renews the tokens when they expire within the margin and schedules the next check.
+     * Concurrent calls share one request.
+     */
+    refreshTokens(): Promise<void> {
+        if (!this.refreshPromise) {
+            this.refreshPromise = this.doRefresh().finally(() => {
+                this.refreshPromise = null;
+            });
+        }
+        return this.refreshPromise;
+    }
+
+    private async doRefresh(): Promise<void> {
+        this.clearRefreshTimeout();
+
+        if (!this.accessToken?.refresh_token) {
+            this.adapter.log.error(`No refreshTokens for ${this.name} found. Please make an authorization again`);
+            return;
+        }
+
+        if (this.expiresIn() > REFRESH_MARGIN) {
+            this.scheduleRefresh(Math.min(this.expiresIn() - REFRESH_MARGIN, MAX_CHECK_INTERVAL));
+            return;
+        }
+
+        const currentTokens = this.accessToken;
+        try {
+            const response = await axios.post(this.url, currentTokens, { timeout: REQUEST_TIMEOUT });
+            const tokens: AccessTokens | undefined = response.data;
+            if (!tokens?.access_token) {
+                throw new Error('Response did not include accessToken');
+            }
+            // The refresh response does not repeat the refresh token: keep the one that was used
+            tokens.refresh_token ||= currentTokens.refresh_token;
+
+            if (this.accessToken !== currentTokens) {
+                // a new authorization arrived meanwhile: it wins
+                this.adapter.log.debug(`Tokens for ${this.name} changed during refresh, result discarded`);
+                return;
+            }
+
+            await this.storeTokens(tokens);
+            this.failedAttempts = 0;
+            this.adapter.log.debug(`Tokens for ${this.name} updated`);
+
+            this.scheduleRefresh(Math.min(Math.max(this.expiresIn() - REFRESH_MARGIN, 0), MAX_CHECK_INTERVAL));
+        } catch (error) {
+            this.failedAttempts++;
+            const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+            const rejected = status === 400 || status === 401 || status === 403;
+            let retryDelay: number;
+            if (rejected) {
+                retryDelay = REJECTED_RETRY_DELAY;
+                this.adapter.log.error(
+                    `Token refresh for ${this.name} was rejected (status ${status}). Please make an authorization again. Next attempt in ${retryDelay / 60_000} minutes`,
+                );
+            } else {
+                retryDelay =
+                    this.failedAttempts <= QUICK_RETRIES
+                        ? QUICK_RETRY_DELAY
+                        : Math.min(QUICK_RETRY_DELAY * 2 ** (this.failedAttempts - QUICK_RETRIES), MAX_RETRY_DELAY);
+                const message = `Token refresh for ${this.name} failed (attempt ${this.failedAttempts}): ${(error as Error).message}. Retrying in ${retryDelay / 1000} seconds`;
+                if (this.failedAttempts === QUICK_RETRIES) {
+                    this.adapter.log.error(message);
+                } else {
+                    this.adapter.log.warn(message);
+                }
+            }
+            this.scheduleRefresh(retryDelay);
+        }
+    }
+
+    private async storeTokens(tokens: AccessTokens): Promise<void> {
+        tokens.access_token_expires_on = new Date(Date.now() + (Number(tokens.expires_in) || 0) * 1000).toISOString();
+        this.accessToken = tokens;
+        await this.adapter.setState(this.stateName, JSON.stringify(tokens), true);
+    }
+
+    private expiresIn(): number {
+        if (!this.accessToken?.access_token_expires_on) {
+            return 0;
+        }
+        const expiresOn = new Date(this.accessToken.access_token_expires_on).getTime();
+        return Number.isNaN(expiresOn) ? 0 : expiresOn - Date.now();
+    }
+
+    private isExpired(): boolean {
+        return this.expiresIn() <= 0;
+    }
+
+    private scheduleRefresh(delay: number): void {
+        if (this.destroyed) {
+            return;
+        }
+        this.clearRefreshTimeout();
+        this.refreshTokenTimeout = this.adapter.setTimeout(() => {
+            this.refreshTokenTimeout = undefined;
+            this.refreshTokens().catch(error => this.adapter.log.error(`Cannot refresh tokens: ${error}`));
+        }, delay);
+    }
+
+    private clearRefreshTimeout(): void {
         if (this.refreshTokenTimeout) {
             this.adapter.clearTimeout(this.refreshTokenTimeout);
             this.refreshTokenTimeout = undefined;
         }
-
-        if (!this.accessToken?.refresh_token) {
-            this.adapter.log.error(`No refreshTokens for ${this.name} found`);
-            return;
-        }
-
-        if (
-            !this.accessToken.access_token_expires_on ||
-            new Date(this.accessToken.access_token_expires_on).getTime() < Date.now()
-        ) {
-            this.adapter.log.error('Access token is expired. Please make an authorization again');
-            return;
-        }
-
-        let expiresIn = new Date(this.accessToken.access_token_expires_on).getTime() - Date.now() - 300_000;
-
-        if (expiresIn <= 0) {
-            try {
-                const response = await axios.post(this.url, this.accessToken);
-                if (response.status !== 200) {
-                    throw new Error(`Status ${response.status}: ${response.statusText}`);
-                }
-
-                this.accessToken = response.data;
-                (this.accessToken as AccessTokens).refresh_token = this.refreshToken;
-
-                if (this.accessToken) {
-                    this.accessToken.access_token_expires_on = new Date(
-                        Date.now() + (this.accessToken.expires_in as number) * 1000,
-                    ).toISOString();
-
-                    expiresIn = new Date(this.accessToken.access_token_expires_on).getTime() - Date.now() - 300_000;
-
-                    await this.adapter.setState(this.stateName, JSON.stringify(this.accessToken), true);
-                    this.adapter.log.debug(`Tokens for ${this.name} updated`);
-                } else {
-                    throw new Error('Response did not include accessToken');
-                }
-            } catch (error) {
-                this.adapter.log.warn(`Token refresh failed: ${(error as Error).message}`);
-                if (retriesLeft > 0) {
-                    const retryDelay = 30_000; // 30 Seconds
-                    this.adapter.log.info(
-                        `Retrying token refresh in ${retryDelay / 1000} seconds... (${retriesLeft} retries left)`,
-                    );
-                    this.refreshTokenTimeout = this.adapter.setTimeout(() => {
-                        this.refreshTokens(retriesLeft - 1).catch(err =>
-                            this.adapter.log.error(`Retry error: ${err.message}`),
-                        );
-                    }, retryDelay);
-                    return;
-                }
-                this.adapter.log.error(`All ${5} token refresh attempts failed for ${this.name}.`);
-                return;
-            }
-        }
-
-        if (expiresIn > 600_000) {
-            expiresIn = 600_000;
-        }
-
-        this.refreshTokenTimeout = this.adapter.setTimeout(() => {
-            this.refreshTokenTimeout = undefined;
-            this.refreshTokens(5).catch(error => this.adapter.log.error(`Cannot refresh tokens: ${error}`));
-        }, expiresIn);
     }
 
     /**
