@@ -5,6 +5,14 @@ export interface StorageSizeCheck {
     ready: boolean;
 }
 
+/** The result of the last check, for the system health of admin: it must not wait for a new check */
+let lastCheck: StorageSizeCheck | null = null;
+
+/** The result of the last {@link storageSizeCheck} that found the free space of the host, null if there was none */
+export function lastStorageSizeCheck(): StorageSizeCheck | null {
+    return lastCheck;
+}
+
 export async function storageSizeCheck(
     options: ioBroker.Adapter,
     adapterName: string,
@@ -48,6 +56,7 @@ export async function storageSizeCheck(
                     break;
             }
 
+            lastCheck = sysCheck;
             return sysCheck;
         }
         return null;

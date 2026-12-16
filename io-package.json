@@ -142,7 +142,8 @@
     "messagebox": true,
     "supportedMessages": {
       "help": true,
-      "custom": true
+      "custom": true,
+      "health": true
     },
     "stopBeforeUpdate": true,
     "connectionType": "local",

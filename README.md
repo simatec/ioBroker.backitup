@@ -64,6 +64,9 @@ When you allow iobroker GmbH to collect diagnostic data, then also your installa
 <!-- ### **WORK IN PROGRESS** -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+* (bluefox) Reports to the system health of admin 8.4 (message "getHealth", common.supportedMessages.health): too little disk space for a backup, a cloud storage that does not accept the authorization any more, backups only on this system, parts of the last backup that failed
+
 ### 5.0.3 (2026-11-29)
 * (bluefox) Added the message "help": a description of all messages for AI agents (e.g. pi-agent), and common.supportedMessages.help
 * (hobbyquaker) backup openccu-lite through its backup API

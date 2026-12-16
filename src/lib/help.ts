@@ -6,6 +6,7 @@
 /** Every command `onMessage` answers; `write` = the command changes something */
 export const COMMANDS: { command: string; write: boolean }[] = [
     { command: 'help', write: false },
+    { command: 'getHealth', write: false },
     { command: 'list', write: false },
     { command: 'getLog', write: false },
     { command: 'getFileSystemInfo', write: false },
@@ -55,6 +56,8 @@ Commands (sendTo backitup.0):
   certificate of the sender).
 - slaveBackup {config: {deleteAfter}}: sent by a master instance: starts the iobroker backup of this slave.
 - uploadFile {protocol}, serverClose {downloadFinish | uploadFinish}: upload and download of the admin tab.
+- getHealth {lang}: what is wrong now, for the system health of admin: [{check, severity, lens, subject, title,
+  message}]; checks: lowDiskSpace, cloudTokenExpired, onlyLocalCopies, lastBackupPartial. [] = all is well.
 - authGoogleDrive, authDropbox, authOnedrive {code?}, getTelegramUser {config: {instance}}, testWebDAV {config},
   slaveInstance {instance}: for the settings, not for agents.
 
