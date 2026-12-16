@@ -14,6 +14,7 @@ import { abortOpenccuLiteBackups } from './lib/scripts/40-ccu';
 import * as systemCheck from './lib/systemCheck';
 import TokenRefresher from './lib/tokenRefresher';
 import { COMMANDS, HELP } from './lib/help';
+import { healthFindings, partErrors } from './lib/health';
 
 // Loaded on demand further down, so the adapter start stays cheap - only the types come in here.
 import type * as ChildProcessModule from 'node:child_process';
@@ -100,6 +101,10 @@ class BackItUp extends Adapter {
     private readonly backupTimeSchedules = [] as unknown as Record<string, schedule.Job | null>;
     private taskRunning = false;
     private dropBoxTokenRefresher: TokenRefresher | null = null;
+    /** The parts that failed in the last run of each backup that was made (`iobroker`, `ccu`), for the health of admin */
+    private readonly lastPartErrors: Record<string, Record<string, string>> = {};
+    /** The refresh token of OneDrive could not be renewed, for the system health of admin */
+    private onedriveRenewFailed = false;
 
     public constructor(options: Partial<AdapterOptions> = {}) {
         super({ ...options, name: 'backitup' });
@@ -243,6 +248,24 @@ class BackItUp extends Adapter {
                     // a description of all messages for AI agents and scripts
                     if (obj.callback) {
                         this.sendTo(obj.from, obj.command, { help: HELP, commands: COMMANDS }, obj.callback);
+                    }
+                    break;
+
+                case 'getHealth':
+                    // the system health of admin: from what is known, nothing is checked while admin waits
+                    if (obj.callback) {
+                        this.sendTo(
+                            obj.from,
+                            obj.command,
+                            healthFindings({
+                                config: this.config,
+                                storage: systemCheck.lastStorageSizeCheck(),
+                                dropboxRefused: !!this.dropBoxTokenRefresher?.needsAuthorization,
+                                onedriveRenewFailed: this.onedriveRenewFailed,
+                                partErrors: this.lastPartErrors,
+                            }),
+                            obj.callback,
+                        );
                     }
                     break;
 
@@ -764,6 +787,8 @@ class BackItUp extends Adapter {
         try {
             executeScripts(this, config, err => {
                 this.taskRunning = false;
+                // readRunResult drops them again if the run failed: admin reports a failed backup itself
+                this.lastPartErrors[config.name] = partErrors(config.context?.errors, config);
                 cb?.(err);
             });
             this.log.debug('Backup has started ...');
@@ -791,6 +816,7 @@ class BackItUp extends Adapter {
                 void this.setState(`history.${type}LastTime`, tools.getTimeString(this.systemLang), true);
                 onSuccess?.(state.val);
             } else {
+                delete this.lastPartErrors[type];
                 void this.setState(`history.${type}LastTime`, `error: ${tools.getTimeString(this.systemLang)}`, true);
                 void this.setState(`history.${type}Success`, false, true);
                 onFailure?.(state?.val ? (state.val as string) : null);
@@ -2409,6 +2435,7 @@ class BackItUp extends Adapter {
             void onedrive
                 .renewToken(this.config.onedriveAccessJson, this.log)
                 .then(refreshToken => {
+                    this.onedriveRenewFailed = false;
                     void this.extendForeignObject(`system.adapter.${this.namespace}`, {
                         native: {
                             onedriveAccessJson: refreshToken,
@@ -2417,6 +2444,7 @@ class BackItUp extends Adapter {
                     } as unknown as ioBroker.PartialInstanceObject);
                 })
                 .catch(err => {
+                    this.onedriveRenewFailed = true;
                     this.log.error(
                         err
                             ? JSON.stringify(err)

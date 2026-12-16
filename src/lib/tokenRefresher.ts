@@ -32,6 +32,8 @@ class TokenRefresher {
     url: string;
     readyPromise: Promise<void>;
     name: string;
+    /** The OAuth service refused the refresh token, or there is none: only a new authorization helps */
+    needsAuthorization = false;
     /** the refresh request in flight, shared by all callers */
     private refreshPromise: Promise<void> | null = null;
     /** failed refresh attempts in a row */
@@ -100,6 +102,7 @@ class TokenRefresher {
                     // new authorization (or tokens written from outside): start over
                     this.accessToken = JSON.parse(state.val as string);
                     this.failedAttempts = 0;
+                    this.needsAuthorization = false;
                     this.refreshTokens().catch(error => this.adapter.log.error(`Cannot refresh tokens: ${error}`));
                 } catch (error) {
                     this.adapter.log.error(`Cannot parse tokens: ${error}`);
@@ -145,6 +148,7 @@ class TokenRefresher {
         this.clearRefreshTimeout();
 
         if (!this.accessToken?.refresh_token) {
+            this.needsAuthorization = true;
             this.adapter.log.error(`No refreshTokens for ${this.name} found. Please make an authorization again`);
             return;
         }
@@ -173,6 +177,7 @@ class TokenRefresher {
 
             await this.storeTokens(tokens);
             this.failedAttempts = 0;
+            this.needsAuthorization = false;
             this.adapter.log.debug(`Tokens for ${this.name} updated`);
 
             this.scheduleRefresh(Math.min(Math.max(this.expiresIn() - REFRESH_MARGIN, 0), MAX_CHECK_INTERVAL));
@@ -188,6 +193,7 @@ class TokenRefresher {
             const rejected = status === 400 || status === 401 || status === 403;
             let retryDelay: number;
             if (rejected) {
+                this.needsAuthorization = true;
                 retryDelay = REJECTED_RETRY_DELAY;
                 this.adapter.log.error(
                     `Token refresh for ${this.name} was rejected (status ${status}). Please make an authorization again. Next attempt in ${retryDelay / 60_000} minutes`,
