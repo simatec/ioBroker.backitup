@@ -1,9 +1,14 @@
 ## Changelog
+## 4.0.4 (2026-09-13)
+* (bluefox) Fix path
+* (simatec) dependencies updated
+* (simatec) Adaptercheck for Node.js 26 added
+
+
 ## 4.0.3 (2026-08-22)
 * (simatec) Fix signed FTP Certificates
 * (simatec) Fix Backup Timeout
 * (simatec) Fix lint check
-
 
 ## 4.0.2 (2026-08-18)
 * (simatec) Fix Backitup Tab

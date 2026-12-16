@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "backitup",
-    "version": "5.0.3",
+    "version": "5.0.4",
     "news": {
+      "5.0.4": {
+        "en": "Fix Dropbox token refresh giving up after outage or restart\nDependencies updated\nReports to the system health of admin 8.4 (message \"getHealth\", common.supportedMessages.health): too little disk space for a backup, a cloud storage that does not accept the authorization any more, backups only on this system, parts of the last backup that failed",
+        "de": "Fix Dropbox-Token-Abbruch nach Ausfall oder Neustart\nAbhängigkeiten aktualisiert\nMeldet den Systemstatus von Admin 8.4 (Nachricht „GetHealth“, common.supportedMessages.Health): zu wenig Speicherplatz für ein Backup, Cloud-Speicher akzeptiert die Autorisierung nicht mehr, Backups nur auf diesem System, Teile des letzten Backups sind fehlgeschlagen",
+        "ru": "Исправьте, что обновление токенов Dropbox прекращалось после сбоя или перезапуска\nОбновлены зависимости\nОтчеты о состоянии системы admin 8.4 (сообщение «GetHealth», Common.supportedMessages.health): слишком мало места на диске для резервного копирования, облачное хранилище, которое больше не принимает авторизацию, резервное копирование только в этой системе, части последней резервной копии, которые не удались",
+        "pt": "Corrija a falha na atualização do token do Dropbox\nDependências atualizadas\nRelata a saúde do sistema admin 8.4 (message “getHealth”, common.supportedMessages.health): pouco espaço em disco para um backup, armazenamento em nuvem que não aceita mais a autorização, backups somente neste sistema, partes do último backup que falharam",
+        "nl": "Oplossing voor het vernieuwen van Dropbox-tokens na een storing of herstart\nAfhankelijkheden bijgewerkt\nRapporten aan de systeemstatus van admin 8.4 (bericht „GetHealth”, Common.SupportedMessages.Health): te weinig schijfruimte voor een back-up, een cloudopslag die de autorisatie niet meer accepteert, back-ups alleen op dit systeem, delen van de laatste back-up die zijn mislukt",
+        "fr": "Réparer le token Dropbox après une panne ou un redémarrage\nDépendances mises à jour\nRapports sur l'état du système d'admin 8.4 (message « GetHealth », common.SupportedMessages.Health) : espace disque insuffisant pour une sauvegarde, stockage cloud qui n'accepte plus l'autorisation, sauvegardes uniquement sur ce système, échec de certaines parties de la dernière sauvegarde",
+        "it": "Risolve l'aggiornamento del token Dropbox dopo un guasto o un riavvio\nDipendenze aggiornate\nSegnala lo stato del sistema di admin 8.4 (messaggio «GetHealth», common.supportedmessages.health): troppo poco spazio su disco per un backup, cloud storage che non accetta più l'autorizzazione, backup solo su questo sistema, parti dell'ultimo backup non riuscite",
+        "es": "Corregir la actualización del token de Dropbox tras un corte o reinicio\nDependencias actualizadas\nInformes al estado del sistema de admin 8.4 (mensaje «GetHealth», common.supportedMessages.Health): muy poco espacio en disco para una copia de seguridad, un almacenamiento en la nube que ya no acepta la autorización, copias de seguridad solo en este sistema, partes de la última copia de seguridad que falló",
+        "pl": "Napraw rezygnację z odświeżania tokena Dropbox po awarii lub ponownym uruchomieniu\nZaktualizowano zależności\nRaporty do stanu systemu administratora 8.4 (komunikat „GetHealth”, common.SupportedMessages.Health): zbyt mało miejsca na dysku na kopię zapasową, pamięć masowa w chmurze, która nie akceptuje już autoryzacji, kopie zapasowe tylko w tym systemie, części ostatniej kopii zapasowej, która nie powiodła się",
+        "uk": "Виправте припинення оновлення токена Dropbox після відключення або перезапуску\nЗалежності оновлені\nЗвіти про стан системи адміністратора 8.4 (повідомлення «GetHealth», common.supportedMessages.health): занадто мало місця на диску для резервної копії, хмарне сховище, яке більше не приймає авторизацію, резервні копії тільки в цій системі, частини останньої резервної копії, яка не вдалася",
+        "zh-cn": "修复 Dropbox 令牌刷新在中断或重启后停止的问题\n依赖关系已更新\n向管理员 8.4 的系统运行状况报告（消息 “getHealth”，common.supportedMessages.Health）：磁盘空间太少，无法进行备份，云存储不再接受授权，仅在此系统上备份，最后一次备份的部分失败"
+      },
       "5.0.3": {
         "en": "Added the message \"help\": a description of all messages for AI agents (e.g. pi-agent), and common.supportedMessages.help\nbackup openccu-lite through its backup API\nDependencies updated",
         "de": "Nachricht „help“ hinzugefügt: Beschreibung aller Nachrichten für KI-Agenten (z. B. pi-agent) und common.supportedMessages.Help\nBackup OpenCCU-Lite über seine Backup-API\nAbhängigkeiten aktualisiert",
@@ -80,19 +93,6 @@
         "pl": "Napraw podpisane certyfikaty FTP\nNapraw przekroczenie limitu czasu kopii zapasowej\nNaprawa kłaczków",
         "uk": "Виправлення підписаних FTP-сертифікатів\nВиправити час очікування резервного копіювання\nВиправити перевірку ворсу",
         "zh-cn": "修复已签名的FTP证书\n修复备份超时问题\n修复棉絮检查"
-      },
-      "4.0.2": {
-        "en": "Fix Backitup Tab\ndependencies updated",
-        "de": "Backup-Registerkarte reparieren\nAbhängigkeiten aktualisiert",
-        "ru": "Исправить вкладку «Резервное копирование»\nЗависимости обновлены",
-        "pt": "Corrigir guia do Backitup\ndependências atualizadas",
-        "nl": "Het Backitup-tabblad repareren\nafhankelijkheden bijgewerkt",
-        "fr": "Correction de l'onglet Backitup\ndépendances mises à jour",
-        "it": "Risolvi la scheda di backup\ndipendenze aggiornate",
-        "es": "Reparar la pestaña de copia de seguridad\ndependencias actualizadas",
-        "pl": "Napraw kartę kopii zapasowej\nzależności zaktualizowane",
-        "uk": "Виправити вкладку резервного копіювання\nзалежності оновлено",
-        "zh-cn": "修复备份选项卡\n依赖项已更新"
       }
     },
     "titleLang": {
