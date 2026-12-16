@@ -65,6 +65,8 @@ When you allow iobroker GmbH to collect diagnostic data, then also your installa
 
 ## Changelog
 ### **WORK IN PROGRESS**
+* (simatec) Fix Dropbox token refresh giving up after outage or restart
+* (simatec) Dependencies updated
 * (bluefox) Reports to the system health of admin 8.4 (message "getHealth", common.supportedMessages.health): too little disk space for a backup, a cloud storage that does not accept the authorization any more, backups only on this system, parts of the last backup that failed
 
 ### 5.0.3 (2026-11-29)
