@@ -164,7 +164,7 @@ If you don't want to secure just one CCU, you can activate the "Securing multipl
 > A backup of the CCU can only be carried out with the user `Admin` of the CCU!
 
 #### openccu-lite
-For [openccu-lite](https://github.com/openccu-lite/openccu-lite) choose `openccu-lite` under "System" (in the table of several systems, per row). Instead of a user and password BackItUp then needs an API token with the scope `backup`, created in openccu-lite's web UI under System > Remote access > API tokens. The connection always uses HTTPS; for a self-signed certificate switch off "Allow only signed certificates".
+For [openccu-lite](https://openccu-lite.de/) choose `openccu-lite` under "System" (in the table of several systems, per row). Instead of a user and password BackItUp then needs an API token with the scope `backup`, created in openccu-lite's web UI under System > Remote access > API tokens. The connection always uses HTTPS; for a self-signed certificate switch off "Allow only signed certificates".
 
 openccu-lite first builds the backup on the system (on a large installation this can take a few minutes; BackItUp waits up to 30 minutes), then BackItUp downloads it. The file is the one openccu-lite's web UI downloads: a CCU compatible `.sbk`, or `.sbk.age` when backup encryption is switched on there. Schedule, storages, retention and notifications are the same as for the CCU backup.
 
