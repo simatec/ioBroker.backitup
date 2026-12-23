@@ -1,10 +1,12 @@
 // node:assert rather than chai: chai is ESM-only from v5 on, and this file is CommonJS.
 const assert = require('node:assert');
 const { healthFindings, partErrors } = require('../build/lib/health');
+const { findNetworkMount, isOnNetworkMount, parseMountInfo } = require('../build/lib/networkMount');
 
 /** A system where all is well: a NAS is used, the last check found enough space, nothing failed */
 const ok = {
     config: { cifsEnabled: true },
+    backupDirOnNetwork: false,
     storage: { diskFree: 20000, ready: true },
     dropboxRefused: false,
     onedriveRenewFailed: false,
@@ -34,6 +36,10 @@ describe('Findings for the system health of admin', () => {
             const found = healthFindings({ ...ok, config: { [`${storage}Enabled`]: true } });
             assert.ok(!found.some(f => f.check === 'onlyLocalCopies'), storage);
         }
+    });
+
+    it('does not warn when the system mounted a network share as the backup directory', () => {
+        assert.deepStrictEqual(healthFindings({ ...ok, config: {}, backupDirOnNetwork: true }), []);
     });
 
     it('reports a cloud storage that does not accept the authorization any more', () => {
@@ -89,6 +95,7 @@ describe('Findings for the system health of admin', () => {
         }
         const findings = healthFindings({
             config: { dropboxEnabled: true },
+            backupDirOnNetwork: false,
             storage: { diskFree: 100, ready: false },
             dropboxRefused: true,
             onedriveRenewFailed: false,
@@ -109,6 +116,60 @@ describe('Findings for the system health of admin', () => {
                 );
             }
         }
+    });
+});
+
+describe('Backup directory on a network share', () => {
+    const DIR = '/opt/iobroker/backups';
+    const root = '1 0 0:50 / / rw,relatime shared:1 - zfs rpool/data/subvol-600-disk-0 rw,xattr';
+    const mount = (path, type, source) => `2 1 0:60 / ${path} rw,relatime shared:2 master:3 - ${type} ${source} rw`;
+
+    /** The mount point of the share, with the symbolic links `links`; fails if a path on `forbidden` is accessed */
+    const find = (lines, links = {}, forbidden = undefined) =>
+        findNetworkMount(DIR, parseMountInfo([root, ...lines, ''].join('\n')), path => {
+            assert.ok(!forbidden || !`${path}/`.startsWith(`${forbidden}/`), `${path} was accessed`);
+            return Promise.resolve(links[path] ?? null);
+        });
+
+    it('finds a share that is mounted on the directory or above it', async () => {
+        for (const type of ['cifs', 'smb3', 'nfs', 'nfs4', 'fuse.sshfs']) {
+            assert.strictEqual(await find([mount(DIR, type, '//nas/backup')]), DIR, type);
+        }
+        assert.strictEqual(await find([mount('/opt/iobroker', 'nfs4', 'nas:/iobroker')]), '/opt/iobroker');
+    });
+
+    it('follows symbolic links, but never accesses the share', async () => {
+        const nas = mount('/mnt/nas', 'cifs', '//nas/backup');
+        assert.strictEqual(await find([nas], { [DIR]: '/mnt/nas/iobroker/daily' }, '/mnt/nas'), '/mnt/nas');
+        assert.strictEqual(await find([nas], { [DIR]: '../../mnt/nas' }, '/mnt/nas'), '/mnt/nas');
+        assert.strictEqual(await find([nas], { [DIR]: '/srv/b', '/srv': '/mnt/nas' }, '/mnt/nas'), '/mnt/nas');
+    });
+
+    it('decodes special characters of the mount point', async () => {
+        const nas = mount('/mnt/my\\040nas', 'cifs', '//nas/my\\040backup');
+        assert.strictEqual(await find([nas], { [DIR]: '/mnt/my nas/iobroker' }), '/mnt/my nas');
+    });
+
+    it('takes everything else as local', async () => {
+        assert.strictEqual(await find([]), null);
+        // another disk is no other device
+        assert.strictEqual(await find([mount(DIR, 'ext4', '/dev/sdb1')]), null);
+        // a share somewhere else, also with a similar name
+        assert.strictEqual(await find([mount('/mnt/nas', 'cifs', '//nas/a'), mount(`${DIR}2`, 'nfs', 'nas:/b')]), null);
+        // the NAS is not mounted: the link leads to an empty directory of this system
+        assert.strictEqual(await find([], { [DIR]: '/mnt/nas/iobroker' }), null);
+        // the last mount on a directory hides the earlier ones
+        assert.strictEqual(await find([mount(DIR, 'nfs', 'nas:/a'), mount(DIR, 'ext4', '/dev/sdb1')]), null);
+        // a local disk that is mounted below a share
+        const below = [mount('/opt/iobroker', 'nfs', 'nas:/a'), mount(DIR, 'ext4', '/dev/sdb1')];
+        assert.strictEqual(await find(below), null);
+        // links in a circle
+        assert.strictEqual(await find([], { [DIR]: '/a', '/a': DIR }), null);
+    });
+
+    it('answers on every system', async () => {
+        assert.strictEqual(typeof (await isOnNetworkMount(__dirname)), 'boolean');
+        assert.strictEqual(typeof (await isOnNetworkMount('/does/not/exist')), 'boolean');
     });
 });
 

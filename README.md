@@ -64,6 +64,9 @@ When you allow iobroker GmbH to collect diagnostic data, then also your installa
 <!-- ### **WORK IN PROGRESS** -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+* (Eistee82) System health: no warning about local backups only, if the backup directory lies on a network share that was mounted by the system (fstab, bind mount of a container, symbolic link)
+
 ### 5.0.4 (2026-12-16)
 * (simatec) Fix Dropbox token refresh giving up after outage or restart
 * (simatec) Dependencies updated

@@ -4,7 +4,8 @@
  * when it failed (from `history.iobrokerLastTime` and `history.iobrokerSuccess`), so that is not repeated here.
  *
  * A finding is a condition, not an event: it is reported as long as it is true, and admin drops it when it is no
- * longer reported. The answer is built from what the adapter found before; nothing is checked while admin waits.
+ * longer reported. The answer is built from what the adapter found before; while admin waits, only the mount table of
+ * the system is read (see networkMount.ts), and no storage is accessed.
  */
 import { maskSecret } from './tools';
 import type { BackItUpAdapterOptions } from './types';
@@ -32,6 +33,8 @@ export interface HealthInput {
             'cifsEnabled' | 'ftpEnabled' | 'webdavEnabled' | 'dropboxEnabled' | 'onedriveEnabled' | 'googledriveEnabled'
         >
     >;
+    /** The local backup directory lies on a network share that the system mounted, see `isOnNetworkMount` */
+    backupDirOnNetwork: boolean;
     /** The last check of the free space before a backup (`storageSizeCheck`), null if there was none yet */
     storage: { diskFree: number; ready: boolean } | null;
     /** The OAuth service refused the refresh token of Dropbox, or there is none */
@@ -297,7 +300,9 @@ export function healthFindings(input: HealthInput): HealthFinding[] {
         });
     }
 
+    // a NAS can also be mounted by the system (fstab, host of the container) instead of BackItUp
     if (
+        !input.backupDirOnNetwork &&
         !config.cifsEnabled &&
         !config.ftpEnabled &&
         !config.webdavEnabled &&
