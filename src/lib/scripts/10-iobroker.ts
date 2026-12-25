@@ -2,6 +2,7 @@ import { fork } from 'node:child_process';
 import { existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { createStderrLogger } from '../controllerStderr';
 import { getDate, getSize } from '../tools';
 import type { BackItUpProps } from '../types';
 import type { BackItUpStepFailure } from './types';
@@ -56,9 +57,13 @@ export async function run(props: BackItUpProps<IobrokerOptions>): Promise<number
             const cmd = fork(ioPath, ['backup', fileName], { silent: true });
             cmd.stdout!.on('data', data => ctx.log.debug(data.toString()));
 
-            cmd.stderr!.on('data', data => ctx.log.error(data.toString()));
+            const stderrLogger = createStderrLogger(ctx.log);
+            cmd.stderr!.setEncoding('utf8');
+            cmd.stderr!.on('data', (data: string) => stderrLogger.write(data));
 
             cmd.on('close', code => {
+                stderrLogger.end();
+
                 // Recorded as done regardless of the exit code; a missing file is what marks the
                 // failure below. Kept as found.
                 ctx.done.push('iobroker');
