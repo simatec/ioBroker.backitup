@@ -69,6 +69,7 @@ When you allow iobroker GmbH to collect diagnostic data, then also your installa
 * (simatec) Fix the cleanup of old backups deleting files of other backups: "zigbee.1" also matched "zigbee.10", and own files like "iobroker-archive" were matched as well
 * (simatec) Warnings of js-controller about invalid optional JSON files are logged as warning instead of error during the ioBroker backup (#1607)
 * (simatec) Fix large uploads to OneDrive failing with error 409: the chunk size is now a multiple of 320 KiB as required by Microsoft [#1595]
+* (simatec) Minimum Node.js version raised to 22.22.2, as required by @iobroker/js-controller-common 8 [#1612]
 
 ### 5.0.4 (2026-12-16)
 * (simatec) Fix Dropbox token refresh giving up after outage or restart
