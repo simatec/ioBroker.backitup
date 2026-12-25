@@ -86,6 +86,7 @@
   "The ioBroker is currently being restored": "ioBroker в настоящее время восстанавливается",
   "The storage path of %s must not be identical to the path for backups.\nThe default path of the history adapter has been set.\n\nPlease change the path in the history adapter!": "Путь хранения %s не должен совпадать с путем резервных копий.\nПуть по умолчанию для адаптера истории установлен.\n\nПожалуйста, измените путь в адаптере истории!",
   "Unknown config type %s": "Неизвестный тип конфигурации %s",
+  "Username and password could not be taken from %s.\nPlease enter them manually.": "Не удалось взять имя пользователя и пароль из %s.\nПожалуйста, введите их вручную.",
   "WebDAV": "ВебДАВ",
   "[Finish]": "[Законченный]",
   "[Restart]": "[Перезапуск]",

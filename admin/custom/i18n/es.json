@@ -86,6 +86,7 @@
   "The ioBroker is currently being restored": "Actualmente se está restaurando el ioBroker.",
   "The storage path of %s must not be identical to the path for backups.\nThe default path of the history adapter has been set.\n\nPlease change the path in the history adapter!": "La ruta de almacenamiento de %s no debe ser idéntica a la ruta de las copias de seguridad.\nSe ha configurado la ruta predeterminada del adaptador de historial.\n\n¡Cambie la ruta en el adaptador de historial!",
   "Unknown config type %s": "Tipo de configuración desconocido %s",
+  "Username and password could not be taken from %s.\nPlease enter them manually.": "No se pudieron obtener el nombre de usuario y la contraseña de %s.\nIntrodúzcalos manualmente.",
   "WebDAV": "WebDAV",
   "[Finish]": "[Finalizado]",
   "[Restart]": "[Reiniciar]",

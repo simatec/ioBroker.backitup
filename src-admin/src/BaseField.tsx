@@ -5,6 +5,7 @@ import { Info, Warning } from '@mui/icons-material';
 import { I18n, DialogMessage } from '@iobroker/gui-components';
 import { ConfigGeneric, type ConfigGenericProps, type ConfigGenericState } from '@iobroker/json-config';
 import type { BackitupNative } from './Components/types';
+import { decrypt } from './Components/decrypt';
 import React from 'react';
 
 export type BaseFieldState = ConfigGenericState & {
@@ -51,13 +52,13 @@ class BaseField<
             return this.fetchCcuConfig(data);
         }
         if (type === 'mySql') {
-            return this.fetchMySqlConfig(data);
+            return this.fetchSqlConfig(data, 'mySql', 'mysql', 3306);
         }
         if (type === 'sqlite') {
             return this.fetchSqliteConfig(data);
         }
         if (type === 'pgSql') {
-            return this.fetchPgSqlConfig(data);
+            return this.fetchSqlConfig(data, 'pgSql', 'postgresql', 5432);
         }
         if (type === 'influxDB') {
             return this.fetchInfluxDBConfig(data);
@@ -114,71 +115,82 @@ class BaseField<
         return { changed, found };
     }
 
-    async fetchMySqlConfig(
+    /**
+     * Reads user and password of a SQL instance. The password is stored encrypted and must be decrypted,
+     * because JsonConfig encrypts it again on save.
+     *
+     * @param instance the instance object of the SQL adapter
+     * @returns `null` if the instance has no usable login of its own
+     */
+    async readSqlLogin(instance: ioBroker.Object): Promise<{ user: string; password: string } | null> {
+        const { user, password, credentialId, dockerMysql } = instance.native;
+        // The login comes from the system credentials: user and password of the instance are not used
+        if (credentialId && !dockerMysql?.enabled) {
+            return null;
+        }
+        if (!password || !(instance as ioBroker.InstanceObject).encryptedNative?.includes('password')) {
+            return { user, password };
+        }
+        try {
+            const systemConfig = await this.props.oContext.socket.getSystemConfig();
+            return { user, password: decrypt(systemConfig.native.secret, password) };
+        } catch (e) {
+            console.error(`Cannot decrypt the password of ${instance._id}: ${e as Error}`);
+            return null;
+        }
+    }
+
+    async fetchSqlConfig(
         data: BackitupNative,
+        prefix: 'mySql' | 'pgSql',
+        dbtype: 'mysql' | 'postgresql',
+        defaultPort: number,
     ): Promise<{ changed: boolean; found: string | boolean; message?: string }> {
-        const result: ioBroker.Object[] = Object.values(
+        const instances: ioBroker.Object[] = Object.values<ioBroker.Object>(
             await this.props.oContext.socket.getObjectViewCustom(
                 'system',
                 'instance',
                 'system.adapter.sql.',
                 'system.adapter.sql.\u9999',
             ),
-        );
+        ).filter(obj => obj.native?.dbtype === dbtype);
 
-        let found: boolean | string = false;
-        let changed = false;
-        if (result && result.length) {
-            for (let i = 0; i < result.length; i++) {
-                const common = result[i].common;
-                const native = result[i].native;
-                if (common.enabled && native?.dbtype === 'mysql') {
-                    const port = native.port === '0' ? 3306 : native.port || 3306;
-                    if (
-                        data.mySqlUser !== native.user ||
-                        data.mySqlPassword !== native.password ||
-                        data.mySqlHost !== native.host ||
-                        data.mySqlPort !== port ||
-                        data.mySqlName !== native.dbname
-                    ) {
-                        data.mySqlUser = native.user;
-                        data.mySqlPassword = native.password;
-                        data.mySqlHost = native.host;
-                        data.mySqlPort = port;
-                        data.mySqlName = native.dbname;
-                        changed = true;
-                    }
-                    found = result[i]._id;
-                    break;
-                }
-            }
-            if (!found) {
-                for (let i = 0; i < result.length; i++) {
-                    const native = result[i].native;
-                    if (native?.dbtype === 'mysql') {
-                        const port = native.port === '0' ? 3306 : native.port || 3306;
-                        if (
-                            data.mySqlUser !== native.user ||
-                            data.mySqlPassword !== native.password ||
-                            data.mySqlHost !== native.host ||
-                            data.mySqlPort !== port ||
-                            data.mySqlName !== native.dbname
-                        ) {
-                            data.mySqlUser = native.user;
-                            data.mySqlPassword = native.password;
-                            data.mySqlHost = native.host;
-                            data.mySqlPort = port;
-                            data.mySqlName = native.dbname;
-                            changed = true;
-                        }
-                        found = result[i]._id;
-                        break;
-                    }
-                }
-            }
+        // enabled instances first
+        const instance = instances.find(obj => obj.common.enabled) || instances[0];
+        if (!instance) {
+            return { changed: false, found: false };
         }
 
-        return { changed, found };
+        const native = instance.native;
+        const login = await this.readSqlLogin(instance);
+        const port = native.port === '0' ? defaultPort : native.port || defaultPort;
+        let changed = false;
+        if (
+            data[`${prefix}Host`] !== native.host ||
+            data[`${prefix}Port`] !== port ||
+            data[`${prefix}Name`] !== native.dbname
+        ) {
+            data[`${prefix}Host`] = native.host;
+            data[`${prefix}Port`] = port;
+            data[`${prefix}Name`] = native.dbname;
+            changed = true;
+        }
+        if (login && (data[`${prefix}User`] !== login.user || data[`${prefix}Password`] !== login.password)) {
+            data[`${prefix}User`] = login.user;
+            data[`${prefix}Password`] = login.password;
+            changed = true;
+        }
+
+        return {
+            changed,
+            found: instance._id,
+            message: login
+                ? undefined
+                : I18n.t(
+                      'Username and password could not be taken from %s.\nPlease enter them manually.',
+                      instance._id.substring('system.adapter.'.length),
+                  ),
+        };
     }
 
     async fetchSqliteConfig(
@@ -219,73 +231,6 @@ class BaseField<
                             pathLength > 1 ? native.fileName : `/opt/iobroker/iobroker-data/sqlite/${native.fileName}`;
                         if (data.sqlitePath !== sqlitePath) {
                             data.sqlitePath = sqlitePath;
-                            changed = true;
-                        }
-                        found = result[i]._id;
-                        break;
-                    }
-                }
-            }
-        }
-
-        return { changed, found };
-    }
-
-    async fetchPgSqlConfig(
-        data: BackitupNative,
-    ): Promise<{ changed: boolean; found: string | boolean; message?: string }> {
-        const result: ioBroker.Object[] = Object.values(
-            await this.props.oContext.socket.getObjectViewCustom(
-                'system',
-                'instance',
-                'system.adapter.sql.',
-                'system.adapter.sql.\u9999',
-            ),
-        );
-
-        let found: boolean | string = false;
-        let changed = false;
-        if (result && result.length) {
-            for (let i = 0; i < result.length; i++) {
-                const common = result[i].common;
-                const native = result[i].native;
-                if (common.enabled && native?.dbtype === 'postgresql') {
-                    const port = native.port === '0' ? 5432 : native.port || 5432;
-                    if (
-                        data.pgSqlUser !== native.user ||
-                        data.pgSqlPassword !== native.password ||
-                        data.pgSqlHost !== native.host ||
-                        data.pgSqlPort !== port ||
-                        data.pgSqlName !== native.dbname
-                    ) {
-                        data.pgSqlUser = native.user;
-                        data.pgSqlPassword = native.password;
-                        data.pgSqlHost = native.host;
-                        data.pgSqlPort = port;
-                        data.pgSqlName = native.dbname;
-                        changed = true;
-                    }
-                    found = result[i]._id;
-                    break;
-                }
-            }
-            if (!found) {
-                for (let i = 0; i < result.length; i++) {
-                    const native = result[i].native;
-                    if (native?.dbtype === 'postgresql') {
-                        const port = native.port === '0' ? 5432 : native.port || 5432;
-                        if (
-                            data.pgSqlUser !== native.user ||
-                            data.pgSqlPassword !== native.password ||
-                            data.pgSqlHost !== native.host ||
-                            data.pgSqlPort !== port ||
-                            data.pgSqlName !== native.dbname
-                        ) {
-                            data.pgSqlUser = native.user;
-                            data.pgSqlPassword = native.password;
-                            data.pgSqlHost = native.host;
-                            data.pgSqlPort = port;
-                            data.pgSqlName = native.dbname;
                             changed = true;
                         }
                         found = result[i]._id;
