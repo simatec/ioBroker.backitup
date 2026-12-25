@@ -105,10 +105,11 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "npm run test:package && npm run test:types && npm run test:health && npm run test:paging && npm run test:cleanup && npm run test:unit",
+    "test": "npm run test:package && npm run test:types && npm run test:health && npm run test:stderr && npm run test:paging && npm run test:cleanup && npm run test:unit",
     "test:package": "mocha test/package --exit",
     "test:types": "mocha test/types --exit",
     "test:health": "mocha test/health --exit",
+    "test:stderr": "mocha test/controllerStderr --exit",
     "test:paging": "mocha test/cloudPaging --exit",
     "test:cleanup": "mocha test/cleanup --exit",
     "test:unit": "mocha test/unit --exit",
