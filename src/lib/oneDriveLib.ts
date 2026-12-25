@@ -27,6 +27,8 @@ interface OneDriveItem {
 
 interface OneDriveChildren {
     value?: OneDriveItem[];
+    /** Complete URL of the next page; absent on the last one */
+    '@odata.nextLink'?: string;
 }
 
 /** Backups grouped by backup type, as produced by `listBackups` */
@@ -262,21 +264,32 @@ export default class onedrive {
         return response.body as OneDriveItem | undefined;
     }
 
+    // Lists everything in a folder, across all pages
     async listChildren({
         accessToken,
         itemId,
     }: {
         accessToken: string;
         itemId: string;
-    }): Promise<OneDriveChildren | undefined> {
-        const childrenUrl = `https://graph.microsoft.com/v1.0/me/drive/items/${itemId}/children`;
+    }): Promise<Pick<OneDriveChildren, 'value'>> {
+        // Graph returns large folders in pages, so all of them have to be collected (#1613)
+        let pageUrl: string | undefined = `https://graph.microsoft.com/v1.0/me/drive/items/${itemId}/children`;
+        let value: OneDriveItem[] | undefined;
 
-        const response = await got.get(childrenUrl, {
-            headers: { Authorization: `Bearer ${accessToken}` },
-            responseType: 'json',
-        });
+        while (pageUrl) {
+            const response = await got.get(pageUrl, {
+                headers: { Authorization: `Bearer ${accessToken}` },
+                responseType: 'json',
+            });
 
-        return response.body as OneDriveChildren | undefined;
+            const page = response.body as OneDriveChildren | undefined;
+            if (page?.value) {
+                value = (value || []).concat(page.value);
+            }
+            pageUrl = page?.['@odata.nextLink'];
+        }
+
+        return { value };
     }
 
     async listBackups({
@@ -305,7 +318,7 @@ export default class onedrive {
             }
 
             const childrenRes = await this.listChildren({ accessToken, itemId: metadata.id });
-            const children = childrenRes?.value;
+            const children = childrenRes.value;
             if (!children) {
                 return null;
             }
@@ -375,7 +388,7 @@ export default class onedrive {
                 itemId: metadata.id,
             });
 
-            const children = childrenRes?.value || [];
+            const children = childrenRes.value || [];
             const file = children.find(f => f.name === fileName);
 
             if (!file) {
@@ -425,6 +438,6 @@ export default class onedrive {
 
         // List children
         const children = await this.listChildren({ accessToken, itemId: metadata.id });
-        return children?.value || [];
+        return children.value || [];
     }
 }
