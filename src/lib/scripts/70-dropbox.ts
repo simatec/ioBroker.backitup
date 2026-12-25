@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import type { Dropbox, files } from 'dropbox';
 
 import { createClient, dropboxErrorText, listFolder, uploadFile } from '../dropboxLib';
+import { isBackupOfType } from '../tools';
 import type { BackItUpContext, BackItUpProps } from '../types';
 
 interface DropboxUploadOptions {
@@ -121,7 +122,7 @@ async function cleanFiles(
 
     const paths: string[] = [];
     names.forEach(name => {
-        const subResult = entries.filter(entry => entry.name.startsWith(name));
+        const subResult = entries.filter(entry => isBackupOfType(entry.name, name));
         let numDel = num;
 
         // Multi-instance setups produce one file per configured target per run.

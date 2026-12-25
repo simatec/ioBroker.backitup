@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import Client from 'ftp';
 
+import { isBackupOfType } from '../tools';
 import type { BackItUpContext, BackItUpProps } from '../types';
 
 interface FtpUploadOptions {
@@ -131,7 +132,7 @@ async function cleanFiles(
             let subResult;
 
             try {
-                subResult = result.filter(a => a.name.startsWith(name));
+                subResult = result.filter(a => isBackupOfType(a.name, name));
             } catch (e) {
                 ctx.log.error(`FTP error: ${e}`);
             }
