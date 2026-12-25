@@ -537,6 +537,10 @@ _[Zurück zum Anfang](#dokumentation-und-anleitung-für-iobrokerbackitup)_
     * history.ccuLastTime -> zeigt die letzte CCU Sicherung
     * info.ccuNextTime -> zeigt die nächste Ausführungszeit des CCU-Backups
     * info.iobrokerNextTime -> zeigt die nächste Ausführungszeit des ioBroker-Backups
+    * history.iobrokerLastTimestamp -> Zeitpunkt der letzten ioBroker Sicherung als Zahl (Millisekunden seit 1970), auch nach einem fehlgeschlagenen Backup; 0 = noch kein Backup
+    * history.ccuLastTimestamp -> Zeitpunkt der letzten CCU Sicherung als Zahl (Millisekunden seit 1970), auch nach einem fehlgeschlagenen Backup; 0 = noch kein Backup
+    * info.ccuNextTimestamp -> nächste Ausführungszeit des CCU-Backups als Zahl (Millisekunden seit 1970); 0 = kein Zeitplan
+    * info.iobrokerNextTimestamp -> nächste Ausführungszeit des ioBroker-Backups als Zahl (Millisekunden seit 1970); 0 = kein Zeitplan
     * info.latestBackup -> zeigt als json das letzte beim Start ermittelte Backup
 
 2. Backup History-Log in Vis anzeigen

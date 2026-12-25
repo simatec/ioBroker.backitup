@@ -506,6 +506,10 @@ _[Back to top](#documentation-and-instructions-for-iobrokerbackitup)_
 * history.ccuLastTime -> shows the last CCU backup
 * info.ccuNextTime -> shows the next execution time of the CCU backup
 * info.iobrokerNextTime -> shows the next execution time of the ioBroker backup
+* history.iobrokerLastTimestamp -> time of the last ioBroker backup as a number (milliseconds since 1970), also after a failed backup; 0 = no backup yet
+* history.ccuLastTimestamp -> time of the last CCU backup as a number (milliseconds since 1970), also after a failed backup; 0 = no backup yet
+* info.ccuNextTimestamp -> next execution time of the CCU backup as a number (milliseconds since 1970); 0 = no schedule
+* info.iobrokerNextTimestamp -> next execution time of the ioBroker backup as a number (milliseconds since 1970); 0 = no schedule
 * info.latestBackup -> shows as json the last backup determined at the start
 
 2. show backup history log in Vis

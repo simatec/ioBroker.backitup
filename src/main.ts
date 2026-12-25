@@ -811,13 +811,17 @@ class BackItUp extends Adapter {
         onFailure?: (value: string | null) => void,
     ): void {
         void this.getState('output.line', (err, state) => {
+            const now = new Date();
+            // Like LastTime also set after a failed run; the result itself is in history.<type>Success
+            void this.setState(`history.${type}LastTimestamp`, now.getTime(), true);
+
             if (state && state.val === '[EXIT] 0') {
                 void this.setState(`history.${type}Success`, true, true);
-                void this.setState(`history.${type}LastTime`, tools.getTimeString(this.systemLang), true);
+                void this.setState(`history.${type}LastTime`, tools.getTimeString(this.systemLang, now), true);
                 onSuccess?.(state.val);
             } else {
                 delete this.lastPartErrors[type];
-                void this.setState(`history.${type}LastTime`, `error: ${tools.getTimeString(this.systemLang)}`, true);
+                void this.setState(`history.${type}LastTime`, `error: ${tools.getTimeString(this.systemLang, now)}`, true);
                 void this.setState(`history.${type}Success`, false, true);
                 onFailure?.(state?.val ? (state.val as string) : null);
             }
@@ -863,6 +867,14 @@ class BackItUp extends Adapter {
                 val: tools._('No backups yet', this.systemLang),
                 ack: true,
             });
+        }
+
+        // 0 = no backup yet. The next times are left to nextBackup(), which runs at the same time
+        for (const id of ['history.iobrokerLastTimestamp', 'history.ccuLastTimestamp']) {
+            const timestampState = await this.getStateAsync(id);
+            if (!timestampState || timestampState.val === null) {
+                await this.setStateAsync(id, { val: 0, ack: true });
+            }
         }
 
         const iobrokerState = await this.getStateAsync('oneClick.iobroker');
@@ -1980,11 +1992,13 @@ class BackItUp extends Adapter {
                     tools.getNextTimeString(this.systemLang, nextScheduledDate as unknown as Date),
                     true,
                 );
+                await this.setStateAsync(`info.ccuNextTimestamp`, nextScheduledDate.getTime(), true);
             } catch (e) {
                 this.log.warn(`Your configured CCU cronjob is not correct: ${e}`);
             }
         } else if (!this.config.ccuEnabled) {
             await this.setStateAsync(`info.ccuNextTime`, 'none', true);
+            await this.setStateAsync(`info.ccuNextTimestamp`, 0, true);
         }
 
         if ((this.config.minimalEnabled && setMain) || type === 'iobroker') {
@@ -2006,11 +2020,13 @@ class BackItUp extends Adapter {
                     tools.getNextTimeString(this.systemLang, nextScheduledDate as unknown as Date),
                     true,
                 );
+                await this.setStateAsync(`info.iobrokerNextTimestamp`, nextScheduledDate.getTime(), true);
             } catch (e) {
                 this.log.warn(`Your configured iobroker cronjob is not correct: ${e}`);
             }
         } else if (!this.config.minimalEnabled) {
             await this.setStateAsync(`info.iobrokerNextTime`, 'none', true);
+            await this.setStateAsync(`info.iobrokerNextTimestamp`, 0, true);
         }
     }
 
