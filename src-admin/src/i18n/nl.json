@@ -86,6 +86,7 @@
   "The ioBroker is currently being restored": "De ioBroker wordt momenteel hersteld",
   "The storage path of %s must not be identical to the path for backups.\nThe default path of the history adapter has been set.\n\nPlease change the path in the history adapter!": "Het opslagpad van %s mag niet identiek zijn aan het pad voor back-ups.\nHet standaardpad van de geschiedenisadapter is ingesteld.\n\nWijzig het pad in de geschiedenisadapter!",
   "Unknown config type %s": "Onbekend configuratietype %s",
+  "Username and password could not be taken from %s.\nPlease enter them manually.": "Gebruikersnaam en wachtwoord konden niet worden overgenomen van %s.\nVoer ze handmatig in.",
   "WebDAV": "WebDAV",
   "[Finish]": "[Afgerond]",
   "[Restart]": "[Herstarten]",
