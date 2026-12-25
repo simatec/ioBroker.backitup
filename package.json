@@ -2,7 +2,7 @@
   "name": "iobroker.backitup",
   "version": "5.0.4",
   "engines": {
-    "node": ">=22.19.0"
+    "node": ">=22.22.2"
   },
   "description": "ioBroker.backitup allows you to backup and restore your ioBroker installation and other systems, such as databases, Zigbee, scripts and many more.",
   "author": {
