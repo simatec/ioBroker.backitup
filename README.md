@@ -64,7 +64,7 @@ When you allow iobroker GmbH to collect diagnostic data, then also your installa
 <!-- ### **WORK IN PROGRESS** -->
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 5.0.5 (2026-12-25)
 * (simatec) Dependencies updated
 * (simatec) Fix Google Drive and OneDrive only reading the first page of large folders: old backups were not deleted and backups were missing in the restore list. The first run after the update may delete many old backups at once
 * (simatec) Fix the cleanup of old backups deleting files of other backups: "zigbee.1" also matched "zigbee.10", and own files like "iobroker-archive" were matched as well
@@ -101,23 +101,6 @@ When you allow iobroker GmbH to collect diagnostic data, then also your installa
 * (simatec) Tab: the restore console shows the result of restores without ioBroker restart
 * (simatec) Tab: the JSON file is checked before the BackItUp settings are loaded
 * (simatec) Tab: missing translations added
-
-### 5.0.0 (2026-11-08)
-* (simatec) many small Fixes
-* (simatec) Added InfluxDB Warning before Restore 
-* (simatec) Added Download from all Backups Types from Backup Tab
-* (simatec) Fix MySQL Backup
-* (simatec) Fix Webdav
-* (simatec) Fix Grafana Backup
-* (simatec) Tab History redesigned
-* (bluefox) Tab redesigned, new logo and adapter icon
-* (bluefox) Existing backups can be downloaded from the tab
-* (bluefox) Upload accepts plain ioBroker backups (`iobroker backup`), also renamed ones
-* (bluefox) A click on the status of the last backup opens the log of that run
-* (bluefox) Failed backup runs save their log too
-* (bluefox) Clear error message if the InfluxDB program (`influx`/`influxd`) is not installed
-* (bluefox) The Homematic tile is only shown if the CCU backup is enabled
-* (bluefox) Updated `@iobroker/gui-components` to 10.4.0
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
