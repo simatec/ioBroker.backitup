@@ -189,7 +189,8 @@ export default class onedrive {
             throw new Error('Upload URL could not be created');
         }
 
-        const chunkSize = 4 * 1024 * 1024; // 4MB
+        // Graph requires a multiple of 320 KiB, otherwise committing large files can fail (#1595)
+        const chunkSize = 32 * 320 * 1024; // 10 MiB
         const fileStream = createReadStream(filePath, { highWaterMark: chunkSize });
 
         let position = 0;
