@@ -71,6 +71,8 @@ States (backitup.0.*):
   time text, "error: <time>" if it failed), history.json (the last runs, newest first: [{date, name, type,
   storage, filesize, filesizeBytes, error ("none" if OK), timestamp}]).
 - info.iobrokerNextTime / ccuNextTime: the next scheduled run ("none" = no schedule).
+- history.iobrokerLastTimestamp / ccuLastTimestamp (last run, also a failed one; 0 = none yet) and
+  info.iobrokerNextTimestamp / ccuNextTimestamp (0 = no schedule): the same times as numbers in ms since 1970.
 
 How to talk to the user:
 - Start a backup only when the user asks; it takes minutes. Then tell the result from history.* or output.line.

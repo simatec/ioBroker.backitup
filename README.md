@@ -71,6 +71,7 @@ When you allow iobroker GmbH to collect diagnostic data, then also your installa
 * (simatec) Fix large uploads to OneDrive failing with error 409: the chunk size is now a multiple of 320 KiB as required by Microsoft [#1595]
 * (simatec) Minimum Node.js version raised to 22.22.2, as required by @iobroker/js-controller-common 8 [#1612]
 * (simatec) Fix "Detect config" for MySQL and PostgreSQL saving an unusable password: it was encrypted twice. Please detect the configuration again or enter the password manually [#1609]
+* (simatec) Added numeric timestamps for the last and the next backup: history.iobrokerLastTimestamp, history.ccuLastTimestamp, info.iobrokerNextTimestamp and info.ccuNextTimestamp [#1596]
 
 ### 5.0.4 (2026-12-16)
 * (simatec) Fix Dropbox token refresh giving up after outage or restart

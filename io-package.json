@@ -752,6 +752,19 @@
       "native": {}
     },
     {
+      "_id": "info.ccuNextTimestamp",
+      "type": "state",
+      "common": {
+        "role": "date",
+        "name": "Next CCU backup (timestamp)",
+        "type": "number",
+        "read": true,
+        "write": false,
+        "def": 0
+      },
+      "native": {}
+    },
+    {
       "_id": "info.iobrokerNextTime",
       "type": "state",
       "common": {
@@ -761,6 +774,19 @@
         "read": true,
         "write": false,
         "def": "none"
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.iobrokerNextTimestamp",
+      "type": "state",
+      "common": {
+        "role": "date",
+        "name": "Next iobroker backup (timestamp)",
+        "type": "number",
+        "read": true,
+        "write": false,
+        "def": 0
       },
       "native": {}
     },
@@ -812,6 +838,19 @@
       "native": {}
     },
     {
+      "_id": "history.ccuLastTimestamp",
+      "type": "state",
+      "common": {
+        "role": "date",
+        "name": "Last CCU backup (timestamp)",
+        "type": "number",
+        "read": true,
+        "write": false,
+        "def": 0
+      },
+      "native": {}
+    },
+    {
       "_id": "history.iobrokerLastTime",
       "type": "state",
       "common": {
@@ -821,6 +860,19 @@
         "read": true,
         "write": false,
         "def": "No backups yet"
+      },
+      "native": {}
+    },
+    {
+      "_id": "history.iobrokerLastTimestamp",
+      "type": "state",
+      "common": {
+        "role": "date",
+        "name": "Last iobroker backup (timestamp)",
+        "type": "number",
+        "read": true,
+        "write": false,
+        "def": 0
       },
       "native": {}
     },
