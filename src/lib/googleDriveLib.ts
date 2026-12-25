@@ -334,9 +334,8 @@ export default class GoogleDrive {
                             cb(err);
                         } else {
                             res?.data.files?.forEach(file => collected.push(file));
-                            // Note: the paging cursor is read off the response object rather than
-                            // off `res.data`, exactly as before.
-                            const next = (res as unknown as { nextPageToken?: string })?.nextPageToken;
+                            // One page holds 100 files by default, the cursor for the rest is in the body (#1613)
+                            const next = res?.data.nextPageToken;
                             if (next) {
                                 setTimeout(() => this._listFilesInFolder(folderId, cb, next, collected), 150);
                             } else {

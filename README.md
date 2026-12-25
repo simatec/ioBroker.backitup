@@ -65,6 +65,8 @@ When you allow iobroker GmbH to collect diagnostic data, then also your installa
 
 ## Changelog
 ### **WORK IN PROGRESS**
+* (simatec) Fix Google Drive and OneDrive only reading the first page of large folders: old backups were not deleted and backups were missing in the restore list. The first run after the update may delete many old backups at once [#1613]
+* (simatec) Fix the cleanup of old backups deleting files of other backups: "zigbee.1" also matched "zigbee.10", and own files like "iobroker-archive" were matched as well
 * (simatec) Warnings of js-controller about invalid optional JSON files are logged as warning instead of error during the ioBroker backup (#1607)
 
 ### 5.0.4 (2026-12-16)

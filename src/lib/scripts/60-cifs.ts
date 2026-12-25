@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, statSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { copyFile } from '../tools';
+import { copyFile, isBackupOfType } from '../tools';
 import type { BackItUpContext, BackItUpProps } from '../types';
 
 interface CifsCopyOptions {
@@ -101,7 +101,7 @@ function cleanFiles(
         if (result && result.length) {
             const files: string[] = [];
             names.forEach(name => {
-                const subResult = result.filter(a => a.startsWith(name));
+                const subResult = result.filter(a => isBackupOfType(a, name));
                 let numDel = num;
 
                 // Multi-instance setups produce one file per configured target per run.

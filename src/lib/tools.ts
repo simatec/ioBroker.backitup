@@ -65,6 +65,24 @@ export function listedBackupType(name: string, types: string[]): string | null {
     return null;
 }
 
+/**
+ * Tells whether a file is a backup of exactly this type, i.e. `<type>_<date>...`, so that a cleanup may delete it.
+ *
+ * A plain prefix check is not enough: `zigbee.1` would also match the backups of `zigbee.10`, and `iobroker`
+ * any file of the user that starts with this word.
+ *
+ * @param name file name without the directory
+ * @param type backup type as the creators report it (iobroker, zigbee.0, ...)
+ */
+export function isBackupOfType(name: string, type: string): boolean {
+    // The dumps of a remote Redis server have their own prefix, but are made and cleaned up as `redis`
+    const prefixes = type === 'redis' ? ['redis_', 'redis-remote_'] : [`${type}_`];
+
+    return prefixes.some(
+        prefix => name.startsWith(prefix) && /^\d{4}_\d\d_\d\d-\d\d_\d\d_\d\d/.test(name.slice(prefix.length)),
+    );
+}
+
 export function getDate(d?: Date): string {
     d = d || new Date();
 
