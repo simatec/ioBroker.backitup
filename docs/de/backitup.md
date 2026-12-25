@@ -158,7 +158,7 @@ Wer nicht nur eine CCU sichern will, kann die Option "Sicherung mehrerer Systeme
 > Ein Backup der CCU kann nur mit dem User `Admin` der CCU durchgeführt werden!
 
 #### openccu-lite
-Für [openccu-lite](https://github.com/openccu-lite/openccu-lite) wird unter "System" `openccu-lite` gewählt (in der Tabelle mehrerer Systeme je Zeile). Statt Benutzer und Passwort braucht BackItUp dann ein API-Token mit dem Bereich `backup`, das in der Weboberfläche von openccu-lite unter System > Fernzugriff > API-Tokens angelegt wird. Die Verbindung läuft immer über HTTPS; bei einem selbstsignierten Zertifikat muss "Nur signierte Zertifikate zulassen" ausgeschaltet werden.
+Für [openccu-lite](https://openccu-lite.de/) wird unter "System" `openccu-lite` gewählt (in der Tabelle mehrerer Systeme je Zeile). Statt Benutzer und Passwort braucht BackItUp dann ein API-Token mit dem Bereich `backup`, das in der Weboberfläche von openccu-lite unter System > Fernzugriff > API-Tokens angelegt wird. Die Verbindung läuft immer über HTTPS; bei einem selbstsignierten Zertifikat muss "Nur signierte Zertifikate zulassen" ausgeschaltet werden.
 
 openccu-lite erstellt das Backup zunächst auf dem System (bei großen Installationen kann das einige Minuten dauern, BackItUp wartet bis zu 30 Minuten) und BackItUp lädt es anschließend herunter. Die Datei ist dieselbe, die die Weboberfläche von openccu-lite herunterlädt: ein CCU-kompatibles `.sbk`, oder `.sbk.age`, wenn dort die Verschlüsselung der Backups eingeschaltet ist. Zeitplan, Speicherorte, Aufbewahrung und Benachrichtigungen sind dieselben wie beim CCU-Backup.
 
