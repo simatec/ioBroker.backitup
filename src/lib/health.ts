@@ -4,7 +4,8 @@
  * when it failed (from `history.iobrokerLastTime` and `history.iobrokerSuccess`), so that is not repeated here.
  *
  * A finding is a condition, not an event: it is reported as long as it is true, and admin drops it when it is no
- * longer reported. The answer is built from what the adapter found before; nothing is checked while admin waits.
+ * longer reported. The answer is built from what the adapter found before; while admin waits, only the mount table of
+ * the system is read (see networkMount.ts), and no storage is accessed.
  */
 import { maskSecret } from './tools';
 import type { BackItUpAdapterOptions } from './types';
@@ -32,6 +33,8 @@ export interface HealthInput {
             'cifsEnabled' | 'ftpEnabled' | 'webdavEnabled' | 'dropboxEnabled' | 'onedriveEnabled' | 'googledriveEnabled'
         >
     >;
+    /** The system mounted a network share for the backups, see `hasNetworkBackupDir` */
+    backupDirOnNetwork: boolean;
     /** The last check of the free space before a backup (`storageSizeCheck`), null if there was none yet */
     storage: { diskFree: number; ready: boolean } | null;
     /** The OAuth service refused the refresh token of Dropbox, or there is none */
@@ -255,6 +258,22 @@ export function partErrors(
 }
 
 /**
+ * Whether a storage for the backups is switched on in the settings, besides the local directory
+ *
+ * @param config the settings of the instance
+ */
+export function hasStorage(config: HealthInput['config']): boolean {
+    return !!(
+        config.cifsEnabled ||
+        config.ftpEnabled ||
+        config.webdavEnabled ||
+        config.dropboxEnabled ||
+        config.onedriveEnabled ||
+        config.googledriveEnabled
+    );
+}
+
+/**
  * The findings of the adapter now
  *
  * @param input what the adapter knows
@@ -297,14 +316,8 @@ export function healthFindings(input: HealthInput): HealthFinding[] {
         });
     }
 
-    if (
-        !config.cifsEnabled &&
-        !config.ftpEnabled &&
-        !config.webdavEnabled &&
-        !config.dropboxEnabled &&
-        !config.onedriveEnabled &&
-        !config.googledriveEnabled
-    ) {
+    // a NAS can also be mounted by the system (fstab, host of the container) instead of BackItUp
+    if (!input.backupDirOnNetwork && !hasStorage(config)) {
         findings.push({
             check: 'onlyLocalCopies',
             severity: 'warning',

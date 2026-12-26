@@ -14,7 +14,8 @@ import { abortOpenccuLiteBackups } from './lib/scripts/40-ccu';
 import * as systemCheck from './lib/systemCheck';
 import TokenRefresher from './lib/tokenRefresher';
 import { COMMANDS, HELP } from './lib/help';
-import { healthFindings, partErrors } from './lib/health';
+import { hasStorage, healthFindings, partErrors } from './lib/health';
+import { hasNetworkBackupDir } from './lib/networkMount';
 
 // Loaded on demand further down, so the adapter start stays cheap - only the types come in here.
 import type * as ChildProcessModule from 'node:child_process';
@@ -252,13 +253,17 @@ class BackItUp extends Adapter {
                     break;
 
                 case 'getHealth':
-                    // the system health of admin: from what is known, nothing is checked while admin waits
+                    // the system health of admin: from what is known, no storage is accessed while admin waits
                     if (obj.callback) {
+                        const backupDirOnNetwork =
+                            !hasStorage(this.config) &&
+                            (await hasNetworkBackupDir(join(tools.getIobDir(), 'backups'), getAbsoluteDefaultDataDir()));
                         this.sendTo(
                             obj.from,
                             obj.command,
                             healthFindings({
                                 config: this.config,
+                                backupDirOnNetwork,
                                 storage: systemCheck.lastStorageSizeCheck(),
                                 dropboxRefused: !!this.dropBoxTokenRefresher?.needsAuthorization,
                                 onedriveRenewFailed: this.onedriveRenewFailed,
