@@ -33,7 +33,7 @@ export interface HealthInput {
             'cifsEnabled' | 'ftpEnabled' | 'webdavEnabled' | 'dropboxEnabled' | 'onedriveEnabled' | 'googledriveEnabled'
         >
     >;
-    /** The local backup directory lies on a network share that the system mounted, see `isOnNetworkMount` */
+    /** The system mounted a network share for the backups, see `hasNetworkBackupDir` */
     backupDirOnNetwork: boolean;
     /** The last check of the free space before a backup (`storageSizeCheck`), null if there was none yet */
     storage: { diskFree: number; ready: boolean } | null;
@@ -258,6 +258,22 @@ export function partErrors(
 }
 
 /**
+ * Whether a storage for the backups is switched on in the settings, besides the local directory
+ *
+ * @param config the settings of the instance
+ */
+export function hasStorage(config: HealthInput['config']): boolean {
+    return !!(
+        config.cifsEnabled ||
+        config.ftpEnabled ||
+        config.webdavEnabled ||
+        config.dropboxEnabled ||
+        config.onedriveEnabled ||
+        config.googledriveEnabled
+    );
+}
+
+/**
  * The findings of the adapter now
  *
  * @param input what the adapter knows
@@ -301,15 +317,7 @@ export function healthFindings(input: HealthInput): HealthFinding[] {
     }
 
     // a NAS can also be mounted by the system (fstab, host of the container) instead of BackItUp
-    if (
-        !input.backupDirOnNetwork &&
-        !config.cifsEnabled &&
-        !config.ftpEnabled &&
-        !config.webdavEnabled &&
-        !config.dropboxEnabled &&
-        !config.onedriveEnabled &&
-        !config.googledriveEnabled
-    ) {
+    if (!input.backupDirOnNetwork && !hasStorage(config)) {
         findings.push({
             check: 'onlyLocalCopies',
             severity: 'warning',
