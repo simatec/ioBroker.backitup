@@ -86,6 +86,7 @@
   "The ioBroker is currently being restored": "ioBroker 目前正在恢复中",
   "The storage path of %s must not be identical to the path for backups.\nThe default path of the history adapter has been set.\n\nPlease change the path in the history adapter!": "%s 的存储路径不能与备份路径相同。\n历史适配器的默认路径已设置。\n\n请更改历史适配器中的路径！",
   "Unknown config type %s": "未知的配置类型 %s",
+  "Username and password could not be taken from %s.\nPlease enter them manually.": "无法从 %s 获取用户名和密码。\n请手动输入。",
   "WebDAV": "网络DAV",
   "[Finish]": "[完成的]",
   "[Restart]": "[重启]",

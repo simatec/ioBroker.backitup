@@ -5,6 +5,7 @@ import { join } from 'node:path';
 // explicit resolution mode and the value import below has to remain a dynamic `import()`.
 import type { WebDAVClient } from 'webdav' with { 'resolution-mode': 'import' };
 
+import { isBackupOfType } from '../tools';
 import type { BackItUpContext, BackItUpProps } from '../types';
 
 interface WebDavUploadOptions {
@@ -119,7 +120,7 @@ async function cleanFiles(
 
     const files: string[] = [];
     names.forEach(name => {
-        const subResult = result.filter(a => a.basename.startsWith(name));
+        const subResult = result.filter(a => isBackupOfType(a.basename, name));
         let numDel = num;
 
         // Multi-instance setups produce one file per configured target per run.

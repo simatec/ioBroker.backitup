@@ -1,8 +1,8 @@
 {
   "name": "iobroker.backitup",
-  "version": "5.0.4",
+  "version": "5.0.5",
   "engines": {
-    "node": ">=22.19.0"
+    "node": ">=22.22.2"
   },
   "description": "ioBroker.backitup allows you to backup and restore your ioBroker installation and other systems, such as databases, Zigbee, scripts and many more.",
   "author": {
@@ -57,20 +57,20 @@
     "@googleapis/drive": "^28.0.0",
     "@iobroker/adapter-core": "^3.5.0",
     "@iobroker/js-controller-common": "^8.0.2",
-    "axios": "^1.22.0",
+    "axios": "^1.23.0",
     "cors": "^2.8.6",
-    "cron-parser": "^5.10.7",
+    "cron-parser": "^5.12.0",
     "dropbox": "10.66.0",
     "express": "^5.3.0",
     "fs-extra": "^11.4.1",
     "ftp": "^0.3.10",
     "google-auth-library": "^11.4.1",
-    "mqtt": "^5.18.0",
+    "mqtt": "^5.18.1",
     "multer": "^2.5.0",
     "node-schedule": "^2.1.2",
     "node-wol": "^0.1.1",
-    "tar-fs": "^3.1.4",
-    "webdav": "^5.12.0"
+    "tar-fs": "^3.1.5",
+    "webdav": "^5.12.1"
   },
   "devDependencies": {
     "@alcalzone/release-script": "^5.2.1",
@@ -105,10 +105,13 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "npm run test:package && npm run test:types && npm run test:health && npm run test:unit",
+    "test": "npm run test:package && npm run test:types && npm run test:health && npm run test:stderr && npm run test:paging && npm run test:cleanup && npm run test:unit",
     "test:package": "mocha test/package --exit",
     "test:types": "mocha test/types --exit",
     "test:health": "mocha test/health --exit",
+    "test:stderr": "mocha test/controllerStderr --exit",
+    "test:paging": "mocha test/cloudPaging --exit",
+    "test:cleanup": "mocha test/cleanup --exit",
     "test:unit": "mocha test/unit --exit",
     "test:integration": "mocha test/integration --exit",
     "prepublishOnly": "npm run build",

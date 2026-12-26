@@ -1,6 +1,7 @@
 import { existsSync, statSync } from 'node:fs';
 
 import Onedrive from '../oneDriveLib';
+import { isBackupOfType } from '../tools';
 import type { BackItUpContext, BackItUpProps } from '../types';
 
 interface OneDriveUploadOptions {
@@ -153,7 +154,7 @@ async function cleanFiles(
     const fileNames: string[] = [];
 
     names.forEach(name => {
-        const subResult = children.filter(a => a.name.startsWith(name));
+        const subResult = children.filter(a => isBackupOfType(a.name, name));
         let numDel = num;
 
         // Multi-instance setups produce one file per configured target per run.

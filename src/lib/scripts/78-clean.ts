@@ -2,6 +2,7 @@ import { join } from 'node:path';
 import { lstatSync, readdirSync, statSync, unlinkSync } from 'node:fs';
 import { removeSync } from 'fs-extra';
 
+import { isBackupOfType } from '../tools';
 import type { BackItUpContext, BackItUpProps } from '../types';
 
 interface CleanOptions {
@@ -39,7 +40,7 @@ function cleanFiles(dir: string, options: CleanOptions, names: string[], num: nu
             let result = readdirSync(dir);
 
             if (result && result.length && num) {
-                result = result.filter(a => a.startsWith(name));
+                result = result.filter(a => isBackupOfType(a, name));
                 let numDel = num;
 
                 // Multi-instance setups produce one file per configured target per run.

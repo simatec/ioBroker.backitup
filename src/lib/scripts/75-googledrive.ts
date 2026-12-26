@@ -1,6 +1,7 @@
 import { createReadStream, existsSync } from 'node:fs';
 
 import GoogleDrive from '../googleDriveLib';
+import { isBackupOfType } from '../tools';
 import type { BackItUpContext, BackItUpProps } from '../types';
 
 interface GoogleDriveUploadOptions {
@@ -145,7 +146,7 @@ async function cleanFiles(
     const fileIds: string[] = [];
     const fileNames: string[] = [];
     names.forEach(name => {
-        const subResult = result.filter(a => (a.name as string).startsWith(name));
+        const subResult = result.filter(a => isBackupOfType(a.name as string, name));
         let numDel = num;
 
         // Multi-instance setups produce one file per configured target per run.
