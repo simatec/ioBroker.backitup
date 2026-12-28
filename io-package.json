@@ -150,6 +150,12 @@
     "dataSource": "assumption",
     "nogit": true,
     "tier": 2,
+    "redundancy": {
+      "supportedModes": [
+        "cold"
+      ],
+      "mode": "cold"
+    },
     "adminTab": {
       "name": {
         "en": "Backup",
