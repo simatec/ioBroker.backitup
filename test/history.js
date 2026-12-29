@@ -78,8 +78,8 @@ describe('Storage of a backup in the history', () => {
 
         it('names the NAS that the system mounted as the backup directory', async () => {
             system(true);
-            assert.strictEqual(await storage(), 'NAS (mounted by the system)');
-            assert.strictEqual(await storage([], 'de'), 'NAS (vom System eingebunden)');
+            assert.strictEqual(await storage(), 'NAS / mounted by the system');
+            assert.strictEqual(await storage([], 'de'), 'NAS / vom System eingebunden');
             // also the data directory: a share that holds the installation as well does not count
             assert.deepStrictEqual(lookups, [
                 [BACKUP_DIR, DATA_DIR],
@@ -110,8 +110,8 @@ describe('Storage of a backup in the history', () => {
 
         it('names the NAS that the system mounted as the backup directory', async () => {
             system(true);
-            assert.deepStrictEqual(await storages(), ['NAS (mounted by the system)']);
-            assert.deepStrictEqual(await storages([], 'de'), ['NAS (vom System eingebunden)']);
+            assert.deepStrictEqual(await storages(), ['NAS / mounted by the system']);
+            assert.deepStrictEqual(await storages([], 'de'), ['NAS / vom System eingebunden']);
             assert.deepStrictEqual(lookups, [
                 [BACKUP_DIR, DATA_DIR],
                 [BACKUP_DIR, DATA_DIR],
@@ -136,7 +136,7 @@ describe('Storage of a backup in the history', () => {
         const languages = readdirSync(I18N).filter(lang => existsSync(join(I18N, lang, 'translations.json')));
         assert.ok(languages.length >= 11, languages.join(', '));
         for (const lang of languages) {
-            assert.ok(require(join(I18N, lang, 'translations.json'))['NAS (mounted by the system)'], lang);
+            assert.ok(require(join(I18N, lang, 'translations.json'))['NAS / mounted by the system'], lang);
         }
     });
 });

@@ -313,5 +313,5 @@ export function buildHistoryErrorLine(errors: BackItUpExecuteContext['errors'], 
 export async function buildLocalStorageLabel(backupDir: string, dataDir: string, systemLang: string): Promise<string> {
     const onNas = await hasNetworkBackupDir(backupDir, dataDir);
 
-    return _(onNas ? 'NAS (mounted by the system)' : 'Only stored locally', systemLang);
+    return _(onNas ? 'NAS / mounted by the system' : 'Only stored locally', systemLang);
 }
