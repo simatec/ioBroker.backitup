@@ -84,10 +84,8 @@ describe('Cleanup of old backups', () => {
                 this.timeout(10000);
                 const target = join(dir, 'target');
                 mkdirSync(target);
-                // Sorted by ctime, which cannot be set: the files are written in the order of their age
                 for (const name of FILES) {
                     writeFileSync(join(target, name), 'x');
-                    await new Promise(resolve => setTimeout(resolve, 20));
                 }
 
                 const [script, ctxPart, options] = setup(target);
@@ -98,6 +96,43 @@ describe('Cleanup of old backups', () => {
                 assert.deepStrictEqual(ctx.errors, {});
                 const left = readdirSync(target);
                 assert.deepStrictEqual(FILES.filter(name => !left.includes(name)).sort(), DELETED);
+            });
+
+            it(`${storage}: keeps the newest backups after an older file is copied back`, async () => {
+                const target = join(dir, 'target');
+                mkdirSync(target);
+                const [oldest, previous, newest] = names('iobroker');
+                for (const name of [previous, oldest, newest]) {
+                    writeFileSync(join(target, name), 'x');
+                    await new Promise(resolve => setTimeout(resolve, 30));
+                }
+
+                const [script, ctxPart, options] = setup(target);
+                const { run } = require(`../build/lib/scripts/${script}`);
+                const ctx = context({ types: ['iobroker'], fileNames: [upload], ...ctxPart });
+                await run({ context: ctx, options });
+
+                assert.deepStrictEqual(ctx.errors, {});
+                const archives = readdirSync(target).filter(name => isBackupOfType(name, 'iobroker'));
+                assert.deepStrictEqual(archives.sort(), [previous, newest]);
+            });
+
+            it(`${storage}: keeps this run's backup after the clock moves backward`, async () => {
+                const target = join(dir, 'target');
+                mkdirSync(target);
+                const previous = 'iobroker_2026_11_01-01_59_00_backupiobroker.tar.gz';
+                const current = 'iobroker_2026_11_01-01_10_00_backupiobroker.tar.gz';
+                const currentPath = join(storage === 'local' ? target : dir, current);
+                writeFileSync(join(target, previous), 'previous');
+                writeFileSync(currentPath, 'current');
+
+                const [script, ctxPart, options] = setup(target);
+                const { run } = require(`../build/lib/scripts/${script}`);
+                const ctx = context({ types: ['iobroker'], fileNames: [currentPath], ...ctxPart });
+                await run({ context: ctx, options: { ...options, deleteBackupAfter: 1 } });
+
+                assert.deepStrictEqual(ctx.errors, {});
+                assert.deepStrictEqual(readdirSync(target), [current]);
             });
         }
 

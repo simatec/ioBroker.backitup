@@ -1,8 +1,8 @@
 import { join } from 'node:path';
-import { lstatSync, readdirSync, statSync, unlinkSync } from 'node:fs';
+import { lstatSync, readdirSync, unlinkSync } from 'node:fs';
 import { removeSync } from 'fs-extra';
 
-import { isBackupOfType } from '../tools';
+import { isBackupOfType, sortBackupsNewestFirst } from '../tools';
 import type { BackItUpContext, BackItUpProps } from '../types';
 
 interface CleanOptions {
@@ -60,18 +60,7 @@ function cleanFiles(dir: string, options: CleanOptions, names: string[], num: nu
                 const files: string[] = [];
 
                 if (result.length > numDel) {
-                    // delete oldies files
-                    result.sort((a, b) => {
-                        const at = statSync(dir + a).ctime;
-                        const bt = statSync(dir + b).ctime;
-                        if (at > bt) {
-                            return -1;
-                        }
-                        if (at < bt) {
-                            return 1;
-                        }
-                        return 0;
-                    });
+                    sortBackupsNewestFirst(result, dir, name, ctx.fileNames);
 
                     for (let i = numDel; i < result.length; i++) {
                         files.push(join(dir, result[i]));

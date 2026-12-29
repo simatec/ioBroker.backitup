@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { accessSync, constants, createReadStream, createWriteStream, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 /**
  * A plain ioBroker backup as `iobroker backup` (js-controller) writes it, e.g.
@@ -75,12 +75,34 @@ export function listedBackupType(name: string, types: string[]): string | null {
  * @param type backup type as the creators report it (iobroker, zigbee.0, ...)
  */
 export function isBackupOfType(name: string, type: string): boolean {
+    return backupTimestamp(name, type) !== undefined;
+}
+
+function backupTimestamp(name: string, type: string): string | undefined {
     // The dumps of a remote Redis server have their own prefix, but are made and cleaned up as `redis`
     const prefixes = type === 'redis' ? ['redis_', 'redis-remote_'] : [`${type}_`];
+    const prefix = prefixes.find(prefix => name.startsWith(prefix));
+    return prefix && /^\d{4}_\d\d_\d\d-\d\d_\d\d_\d\d/.exec(name.slice(prefix.length))?.[0];
+}
 
-    return prefixes.some(
-        prefix => name.startsWith(prefix) && /^\d{4}_\d\d_\d\d-\d\d_\d\d_\d\d/.test(name.slice(prefix.length)),
-    );
+/**
+ * Keep this run's backups first even when the local clock moves backward, then use archive timestamps.
+ *
+ * @param names file names for this backup type
+ * @param directory directory containing the backups, used to break ties
+ * @param type backup type as reported by the backup creator
+ * @param currentFiles paths of this run's backups
+ */
+export function sortBackupsNewestFirst(names: string[], directory: string, type: string, currentFiles: string[]): void {
+    const currentNames = new Set(currentFiles.map(file => basename(file)));
+    names.sort((a, b) => {
+        const byRun = Number(currentNames.has(b)) - Number(currentNames.has(a));
+        if (byRun) {
+            return byRun;
+        }
+        const byTimestamp = (backupTimestamp(b, type) ?? '').localeCompare(backupTimestamp(a, type) ?? '');
+        return byTimestamp || statSync(join(directory, b)).ctime.getTime() - statSync(join(directory, a)).ctime.getTime();
+    });
 }
 
 export function getDate(d?: Date): string {
