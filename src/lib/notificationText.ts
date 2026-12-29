@@ -1,3 +1,4 @@
+import { hasNetworkBackupDir } from './networkMount';
 import { _ } from './tools';
 import type { BackItUpContext, BackItUpExecuteContext } from './types';
 
@@ -296,4 +297,21 @@ export function buildHistoryErrorLine(errors: BackItUpExecuteContext['errors'], 
     }
 
     return errorMessage;
+}
+
+/**
+ * What the two history steps name as the storage of a backup that went to no storage of the settings.
+ *
+ * Such a backup is only in the backup directory. That is a NAS too, if the system mounted one there instead of
+ * BackItUp (fstab, host of the container, symbolic link), see networkMount.ts. The mount table is read when the
+ * history is written, right after the backup: a share that is only mounted on access (autofs) is mounted then.
+ *
+ * @param backupDir the backup directory
+ * @param dataDir the data directory of ioBroker: a share that holds the installation as well does not count
+ * @param systemLang language of the history entry
+ */
+export async function buildLocalStorageLabel(backupDir: string, dataDir: string, systemLang: string): Promise<string> {
+    const onNas = await hasNetworkBackupDir(backupDir, dataDir);
+
+    return _(onNas ? 'NAS (mounted by the system)' : 'Only stored locally', systemLang);
 }

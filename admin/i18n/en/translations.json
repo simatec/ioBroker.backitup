@@ -268,6 +268,7 @@
     "WebDAV: Yes": "WebDAV: Yes",
     "Google Drive: Yes": "Google Drive: Yes",
     "Only stored locally": "Only stored locally",
+    "NAS (mounted by the system)": "NAS (mounted by the system)",
     "Onedrive: Yes": "Onedrive: Yes",
     "Backup error on: ": "Backup error on:",
     "New %e Backup created on %t": "New %e Backup created on %t",

@@ -1,5 +1,5 @@
 import { _, getTimeString } from '../tools';
-import { buildHistoryErrorLine } from '../notificationText';
+import { buildHistoryErrorLine, buildLocalStorageLabel } from '../notificationText';
 import type { BackItUpProps } from '../types';
 
 interface HistoryTarget {
@@ -18,6 +18,8 @@ interface HistoryHtmlOptions {
         enabled?: boolean;
         systemLang: string;
         entriesNumber: number;
+        /** data directory of ioBroker */
+        dataDir: string;
     };
 }
 
@@ -80,7 +82,15 @@ export async function run(props: BackItUpProps<HistoryHtmlOptions>): Promise<voi
                 }
 
                 if (!doneSomething) {
-                    historyArray.unshift(entry(_('Only stored locally', options.historyHTML.systemLang)));
+                    historyArray.unshift(
+                        entry(
+                            await buildLocalStorageLabel(
+                                ctx.backupDir,
+                                options.historyHTML.dataDir,
+                                options.historyHTML.systemLang,
+                            ),
+                        ),
+                    );
                 }
             } else {
                 historyArray.unshift(

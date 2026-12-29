@@ -1135,12 +1135,16 @@ class BackItUp extends Adapter {
             systemLang,
         };
 
+        // for the history: a NAS that the system mounted for the backups only counts if this directory is not on it
+        const dataDir = getAbsoluteDefaultDataDir();
+
         const historyHTML = {
             enabled: true,
             type: 'message',
             entriesNumber: this.config.historyEntriesNumber,
             ignoreErrors,
             systemLang,
+            dataDir,
         };
 
         const historyJSON = {
@@ -1149,6 +1153,7 @@ class BackItUp extends Adapter {
             entriesNumber: this.config.historyEntriesNumber,
             ignoreErrors,
             systemLang,
+            dataDir,
         };
 
         const ftp = {

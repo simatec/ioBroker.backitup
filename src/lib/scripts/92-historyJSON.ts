@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { stat } from 'node:fs/promises';
 
 import { _, getTimeString } from '../tools';
-import { buildHistoryErrorLine } from '../notificationText';
+import { buildHistoryErrorLine, buildLocalStorageLabel } from '../notificationText';
 import type { BackItUpLogger, BackItUpProps } from '../types';
 
 interface HistoryTarget {
@@ -21,6 +21,8 @@ interface HistoryJsonOptions {
         enabled?: boolean;
         systemLang: string;
         entriesNumber: number;
+        /** data directory of ioBroker */
+        dataDir: string;
     };
 }
 
@@ -133,7 +135,13 @@ export async function run(props: BackItUpProps<HistoryJsonOptions>): Promise<voi
                 }
             }
             if (!storage.length) {
-                storage.push(_('Only stored locally', options.historyJSON.systemLang));
+                storage.push(
+                    await buildLocalStorageLabel(
+                        ctx.backupDir,
+                        options.historyJSON.dataDir,
+                        options.historyJSON.systemLang,
+                    ),
+                );
             }
 
             // push history to json

@@ -152,6 +152,7 @@
     "MySQL username": "Имя пользователя MySQL",
     "NAS (CIFS)": "НАН (КИФС)",
     "NAS (Expert)": "НАН (Эксперт)",
+    "NAS (mounted by the system)": "NAS (смонтирован системой)",
     "NAS (NFS)": "НАН (НФС)",
     "NAS / Copy": "NAS / Копирование",
     "NAS: Yes": "НАН: Да",

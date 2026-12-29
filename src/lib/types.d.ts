@@ -155,6 +155,11 @@ export interface BackItUpConfigMessageNotifications extends BackItUpConfigMessag
     bashDir: string;
 }
 
+export interface BackItUpConfigMessageHistory extends BackItUpConfigMessageSimple {
+    /** data directory of ioBroker */
+    dataDir: string;
+}
+
 export interface BackItUpConfigStorage extends BackItUpConfig {
     type: 'storage';
     source: BackItUpStorage;
@@ -393,8 +398,8 @@ export interface BackItUpConfigComplexCreator extends BackItUpConfigSimpleCreato
     everyXDays: number;
     deleteBackupAfter: number; // delete old backup files after x days
 
-    historyHTML: BackItUpConfigMessageSimple;
-    historyJSON: BackItUpConfigMessageSimple;
+    historyHTML: BackItUpConfigMessageHistory;
+    historyJSON: BackItUpConfigMessageHistory;
     telegram: BackItUpConfigMessageTelegram;
     email: BackItUpConfigMessageEmail;
     pushover: BackItUpConfigMessagePushover;

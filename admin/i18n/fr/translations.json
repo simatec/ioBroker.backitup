@@ -152,6 +152,7 @@
     "MySQL username": "Nom d'utilisateur MySQL",
     "NAS (CIFS)": "NAS (CIFS)",
     "NAS (Expert)": "NAS (Expert)",
+    "NAS (mounted by the system)": "NAS (monté par le système)",
     "NAS (NFS)": "NAS (NFS)",
     "NAS / Copy": "NAS / Copie",
     "NAS: Yes": "NAS : Oui",

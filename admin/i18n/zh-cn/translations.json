@@ -152,6 +152,7 @@
     "MySQL username": "MySQL 用户名",
     "NAS (CIFS)": "网络存储 (CIFS)",
     "NAS (Expert)": "NAS（专家）",
+    "NAS (mounted by the system)": "NAS（由系统挂载）",
     "NAS (NFS)": "网络存储 (NFS)",
     "NAS / Copy": "网络存储/复制",
     "NAS: Yes": "网络存储：是的",

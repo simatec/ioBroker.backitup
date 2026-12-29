@@ -66,6 +66,7 @@ When you allow iobroker GmbH to collect diagnostic data, then also your installa
 ## Changelog
 ### **WORK IN PROGRESS**
 * (Eistee82) System health: no warning about local backups only, if the backup directory lies on a network share that was mounted by the system (fstab, bind mount of a container, symbolic link)
+* (Eistee82) History: a backup is listed as "NAS (mounted by the system)" instead of "Only stored locally", if the backup directory lies on a network share that was mounted by the system
 
 ### 5.0.5 (2026-12-25)
 * (simatec) Dependencies updated
