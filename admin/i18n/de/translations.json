@@ -85,7 +85,7 @@
     "Local hard disk space Limit value for warning message (MB)": "Grenzwert freier lokaler Speicherplatz für Warnmeldung (MB)",
     "Long notifications": "Lange Benachrichtigungen",
     "MAC address": "MAC-Adresse",
-    "main settings": "Haupteinstellungen",
+    "main settings": "Allgemeine Einstellungen",
     "Master": "Master",
     "Matrix instance": "Matrix-Instanz",
     "Mount as root": "Als root einbinden (sudo)",
