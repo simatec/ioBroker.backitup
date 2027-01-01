@@ -379,6 +379,16 @@ export function restore(
             return;
         }
 
+        const role = (adapter as { redundancy?: { role?: string } }).redundancy?.role;
+        if (role && role !== 'single' && (PURE_IOBROKER_BACKUP.test(name) || /^(iobroker|minimal|redis)_/.test(name))) {
+            // The restore stops ioBroker, so the other host takes over with its own data and replaces the restored one
+            log.error(
+                `${name} cannot be restored while this host works in a redundant pair. Stop ioBroker on both hosts and run "iobroker restore" on one of them`,
+            );
+            callback({ error: 'This host belongs to a redundant pair. Please restore the backup with the CLI' });
+            return;
+        }
+
         getFile(options, storageType!, fileName!, toSaveName, log as unknown as ioBroker.Logger, err => {
             if (!err && existsSync(toSaveName)) {
                 let backupType = name.split('.')[0];

@@ -66,6 +66,7 @@ When you allow iobroker GmbH to collect diagnostic data, then also your installa
 ## Changelog
 ### **WORK IN PROGRESS**
 * (Eistee82) System health: no warning about local backups only, if the backup directory lies on a network share that was mounted by the system (fstab, bind mount of a container, symbolic link)
+* (@GermanBluefox) Redundant pair of js-controller: only the host that is the master makes backups. A backup of ioBroker or Redis cannot be restored as long as the host belongs to a pair, as the other host would take over
 
 ### 5.0.5 (2026-12-25)
 * (simatec) Dependencies updated
