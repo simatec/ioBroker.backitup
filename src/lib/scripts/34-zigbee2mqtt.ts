@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { existsSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { copy, ensureDir, remove } from 'fs-extra';
@@ -71,16 +72,20 @@ export async function run(props: BackItUpProps<Zigbee2mqttOptions>): Promise<voi
 
         const client = mqtt.connect(`mqtt://${options.z2mUrl}:${options.z2mPort}`, z2mOptions);
 
+        // Zigbee2MQTT returns the transaction of the request in its response, also in an error. Only this
+        // tells our response from an old one the broker still has: the retain flag does not, as the
+        // ioBroker MQTT broker sets it for new messages too.
+        const transaction = `backitup-${randomUUID()}`;
+
         await new Promise<void>((resolve, reject) => {
             let timeout: NodeJS.Timeout | undefined;
 
-            // Note: the timer runs for 60s while the message says 30s. Kept as found.
             const resetTimeout = (): void => {
                 if (timeout) {
                     clearTimeout(timeout);
                 }
                 timeout = setTimeout(() => {
-                    ctx.log.error('Timeout: No response from Zigbee2MQTT (in 30s)');
+                    ctx.log.error('Timeout: No response from Zigbee2MQTT (in 60s)');
                     client.end();
                     reject(new Error('Timeout waiting for Zigbee2MQTT response'));
                 }, 60000);
@@ -96,7 +101,7 @@ export async function run(props: BackItUpProps<Zigbee2mqttOptions>): Promise<voi
                         return;
                     }
 
-                    client.publish(`${options.z2mBaseTopic}/bridge/request/backup`, '');
+                    client.publish(`${options.z2mBaseTopic}/bridge/request/backup`, JSON.stringify({ transaction }));
                     resetTimeout();
                 });
             });
@@ -106,10 +111,18 @@ export async function run(props: BackItUpProps<Zigbee2mqttOptions>): Promise<voi
                     return;
                 }
 
-                resetTimeout();
+                let response: { transaction?: string; data?: { zip?: string } } | null = null;
+                try {
+                    response = JSON.parse(message.toString());
+                } catch {
+                    // e.g. the empty message that deletes a retained one
+                }
+                if (response?.transaction !== transaction) {
+                    ctx.log.debug('Ignoring a Zigbee2MQTT backup response that does not belong to this request');
+                    return;
+                }
 
                 try {
-                    const response = JSON.parse(message.toString());
                     ctx.log.debug('Received Zigbee2MQTT response');
 
                     const base64Data = response?.data?.zip;
@@ -130,7 +143,7 @@ export async function run(props: BackItUpProps<Zigbee2mqttOptions>): Promise<voi
                     resolve();
                 } catch (err) {
                     clearTimeout(timeout);
-                    ctx.log.error(`Error parsing backup response: ${(err as Error).message}`);
+                    ctx.log.error(`Error processing backup response: ${(err as Error).message}`);
                     ctx.errors.zigbee2mqtt = (err as Error).toString();
                     client.end();
                     reject(err as Error);
