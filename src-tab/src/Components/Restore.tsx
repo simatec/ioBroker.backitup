@@ -159,10 +159,6 @@ class Restore extends Component<RestoreProps, RestoreState> {
             }
 
             messages.push({ text: I18n.t('After confirmation, a new tab opens with the Restore Log.'), number: false });
-            messages.push({
-                text: I18n.t('If the tab does not open, please deactivate your popup blocker.'),
-                number: false,
-            });
         } else {
             messages[0] = { text: I18n.t('ioBroker will not be restarted for this restore type.'), number: false };
             if (this.props.fileName.includes('influxDB')) {
