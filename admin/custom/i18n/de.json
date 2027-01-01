@@ -14,7 +14,7 @@
     "Backup time": "Sicherungszeit",
     "Cancel": "Abbrechen",
     "Close": "Schließen",
-    "Close on ready": "Nach Abschluss schließen",
+    "Close on ready": "Schließen, wenn fertig",
     "Config found in %s, but nothing changed": "Einstellungen in %s gefunden, aber nichts geändert",
     "Config taken from %s": "Einstellungen aus %s übernommen",
     "Confirm with \"Restore\" and the download begins. Please wait until the download is finished!": "Mit „Wiederherstellen“ bestätigen, dann wird die Sicherung heruntergeladen. Bitte warten, bis das Herunterladen abgeschlossen ist!",

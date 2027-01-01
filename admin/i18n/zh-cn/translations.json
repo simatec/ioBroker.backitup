@@ -160,7 +160,7 @@
     "System": "系统",
     "Type of the Homematic system": "Homematic 系统类型",
     "Zigbee Backup": "Zigbee",
-    "History Backup": "History 数据",
+    "History Backup": "History 适配器数据",
     "Secure FTP connection (explicit TLS)": "安全 FTP 连接（显式 TLS）",
     "Short notifications": "简短通知",
     "Show restore tab": "显示“恢复”标签页",

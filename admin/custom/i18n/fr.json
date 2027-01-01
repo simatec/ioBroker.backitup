@@ -14,7 +14,7 @@
     "Backup time": "Heure de sauvegarde",
     "Cancel": "Annuler",
     "Close": "Fermer",
-    "Close on ready": "Fermer à la fin",
+    "Close on ready": "Fermer une fois terminé",
     "Config found in %s, but nothing changed": "Paramètres trouvés dans %s, mais rien n'a changé",
     "Config taken from %s": "Paramètres repris de %s",
     "Confirm with \"Restore\" and the download begins. Please wait until the download is finished!": "Confirmer avec « Restaurer » pour lancer le téléchargement de la sauvegarde, puis attendre la fin du téléchargement !",
