@@ -125,17 +125,17 @@ function Spacer(): React.JSX.Element {
  * (`timePattern` in src/lib/tools.ts, e.g. de: '%d um %t Uhr'). `%t` is replaced by the time.
  */
 const TIME_FORMATS: Record<string, string> = {
-    en: '%t Hours',
+    en: '%t',
     de: '%t Uhr',
-    es: '%t horas',
-    fr: '%t heures',
-    it: 'ore %t',
-    nl: '%t uur',
-    pl: 'godz. %t',
-    pt: '%t horas',
-    ru: '%t ч.',
-    uk: '%t год.',
-    'zh-cn': '%t 时',
+    es: '%t',
+    fr: '%t',
+    it: '%t',
+    nl: '%t',
+    pl: '%t',
+    pt: '%t',
+    ru: '%t',
+    uk: '%t',
+    'zh-cn': '%t',
 };
 
 const cardTitleStyle: React.CSSProperties = {

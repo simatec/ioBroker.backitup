@@ -179,7 +179,7 @@ const GetBackups = (props: GetBackupsProps): JSX.Element => {
             fullScreen={fullScreen}
             maxWidth="lg"
         >
-            <DialogTitle>{I18n.t('Backup history')}</DialogTitle>
+            <DialogTitle>{I18n.t('Available backups')}</DialogTitle>
             <span
                 style={{
                     fontWeight: 400,
