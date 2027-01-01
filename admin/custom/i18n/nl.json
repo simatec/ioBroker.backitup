@@ -14,7 +14,7 @@
   "Backup time": "Back-uptijd",
   "Cancel": "Annuleren",
   "Close": "Sluiten",
-  "Close on ready": "Sluiten zodra klaar",
+  "Close on ready": "Sluiten na voltooien",
   "Config found in %s, but nothing changed": "Instellingen gevonden in %s, maar niets gewijzigd",
   "Config taken from %s": "Instellingen overgenomen uit %s",
   "Confirm with \"Restore\" and the download begins. Please wait until the download is finished!": "Bevestig met \"Herstellen\", daarna wordt de back-up gedownload. Wacht tot het downloaden is voltooid!",

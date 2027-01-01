@@ -160,7 +160,7 @@
     "System": "System",
     "Type of the Homematic system": "Type of the Homematic system",
     "Zigbee Backup": "Zigbee",
-    "History Backup": "History data",
+    "History Backup": "History adapter data",
     "Secure FTP connection (explicit TLS)": "Secure FTP connection (explicit TLS)",
     "Short notifications": "Short notifications",
     "Show restore tab": "Show restore tab",
