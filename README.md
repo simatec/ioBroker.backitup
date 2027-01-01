@@ -64,14 +64,13 @@ When you allow ioBroker GmbH to collect diagnostic data, then also your installa
 <!-- ### **WORK IN PROGRESS** -->
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 5.0.6 (2027-01-01)
 * (@Apollon77) Revised all texts and the translations
 * (Eistee82) System health: no warning about local backups only, if the backup directory lies on a network share that was mounted by the system (fstab, bind mount of a container, symbolic link)
 * (@GermanBluefox) Redundant pair of js-controller: only the host that is the master makes backups. A backup of ioBroker or Redis cannot be restored as long as the host belongs to a pair, as the other host would take over
 * (simatec) Fix the remote backup of Zigbee2MQTT using an old response of the MQTT broker: the backup failed, or an old backup was saved as the new one
 * (iboy-lf) Keep the newest archives during backup cleanup
 * (simatec) Dependencies updated
-
 
 ### 5.0.5 (2026-12-25)
 * (simatec) Dependencies updated
@@ -101,15 +100,6 @@ When you allow ioBroker GmbH to collect diagnostic data, then also your installa
 * (simatec) Compact mode disabled
 * (simatec) Dependabot: only patch updates for typescript
 * (simatec) Dependencies updated
-
-### 5.0.1 (2026-11-09)
-* (simatec) Fix download of backups from a NAS ("Copy locally" mode, and CIFS / NFS when the file is not in the mounted directory)
-* (simatec) CCU backups in an own NAS directory (CIFS / NFS) are listed and can be downloaded
-* (simatec) Fix Discord notification ("Cannot read properties of undefined (reading 'sendTo')")
-* (simatec) Tab: restore console, restore log, backup log and loading the BackItUp settings in the new design
-* (simatec) Tab: the restore console shows the result of restores without ioBroker restart
-* (simatec) Tab: the JSON file is checked before the BackItUp settings are loaded
-* (simatec) Tab: missing translations added
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 

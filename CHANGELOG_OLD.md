@@ -1,4 +1,13 @@
 ## Changelog
+## 5.0.1 (2026-11-09)
+* (simatec) Fix download of backups from a NAS ("Copy locally" mode, and CIFS / NFS when the file is not in the mounted directory)
+* (simatec) CCU backups in an own NAS directory (CIFS / NFS) are listed and can be downloaded
+* (simatec) Fix Discord notification ("Cannot read properties of undefined (reading 'sendTo')")
+* (simatec) Tab: restore console, restore log, backup log and loading the BackItUp settings in the new design
+* (simatec) Tab: the restore console shows the result of restores without ioBroker restart
+* (simatec) Tab: the JSON file is checked before the BackItUp settings are loaded
+* (simatec) Tab: missing translations added
+
 ## 5.0.0 (2026-11-08)
 * (simatec) many small Fixes
 * (simatec) Added InfluxDB Warning before Restore 
@@ -15,7 +24,6 @@
 * (bluefox) Clear error message if the InfluxDB program (`influx`/`influxd`) is not installed
 * (bluefox) The Homematic tile is only shown if the CCU backup is enabled
 * (bluefox) Updated `@iobroker/gui-components` to 10.4.0
-
 
 ## 4.0.4 (2026-09-13)
 * (bluefox) Fix path
