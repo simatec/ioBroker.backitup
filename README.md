@@ -68,7 +68,10 @@ When you allow ioBroker GmbH to collect diagnostic data, then also your installa
 * (@Apollon77) Revised all texts and the translations
 * (Eistee82) System health: no warning about local backups only, if the backup directory lies on a network share that was mounted by the system (fstab, bind mount of a container, symbolic link)
 * (@GermanBluefox) Redundant pair of js-controller: only the host that is the master makes backups. A backup of ioBroker or Redis cannot be restored as long as the host belongs to a pair, as the other host would take over
-* (simatec) Fix the remote backup of Zigbee2MQTT using an old response of the MQTT broker: the backup failed, or an old backup was saved as the new one [#1636]
+* (simatec) Fix the remote backup of Zigbee2MQTT using an old response of the MQTT broker: the backup failed, or an old backup was saved as the new one
+* (iboy-lf) Keep the newest archives during backup cleanup
+* (simatec) Dependencies updated
+
 
 ### 5.0.5 (2026-12-25)
 * (simatec) Dependencies updated
