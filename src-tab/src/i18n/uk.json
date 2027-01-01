@@ -102,7 +102,7 @@
     "starting Backup...": "запуск резервного копіювання...",
     "Please select a backup from the list!": "Виберіть резервну копію зі списку!",
     "NAS (Expert)": "NAS (експерт)",
-    "After the restart, all adapters are installed. Please be patient.\nDepending on the system, it may take some time until all adapters are available again.": "Після перезавантаження всі адаптери встановлені. Будь ласка, будьте терплячі.\nЗалежно від системи може знадобитися деякий час, доки всі адаптери знову стануть доступними.",
+    "After the restart, all adapters are installed. Please be patient.\nDepending on the system, it may take some time until all adapters are available again.": "Після перезавантаження всі адаптери встановлені. Прошу терпіння.\nЗалежно від системи може знадобитися деякий час, поки всі адаптери знову стануть доступними.",
     "Backup Logs": "Журнали резервного копіювання",
     "Open Backup Log": "Відкрийте журнал резервного копіювання",
     "Log": "Журнал",
