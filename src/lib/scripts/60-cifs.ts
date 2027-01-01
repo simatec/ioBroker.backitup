@@ -1,7 +1,7 @@
-import { existsSync, readdirSync, statSync, unlinkSync } from 'node:fs';
+import { existsSync, readdirSync, unlinkSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { copyFile, isBackupOfType } from '../tools';
+import { copyFile, isBackupOfType, sortBackupsNewestFirst } from '../tools';
 import type { BackItUpContext, BackItUpProps } from '../types';
 
 interface CifsCopyOptions {
@@ -119,18 +119,7 @@ function cleanFiles(
                 }
 
                 if (subResult.length > numDel) {
-                    // delete oldest files
-                    subResult.sort((a, b) => {
-                        const at = statSync(dir + a).ctime;
-                        const bt = statSync(dir + b).ctime;
-                        if (at > bt) {
-                            return -1;
-                        }
-                        if (at < bt) {
-                            return 1;
-                        }
-                        return 0;
-                    });
+                    sortBackupsNewestFirst(subResult, dir, name, ctx.fileNames);
 
                     for (let i = numDel; i < subResult.length; i++) {
                         files.push(join(dir, subResult[i]));
