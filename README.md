@@ -14,7 +14,7 @@
 
 [![NPM](https://nodei.co/npm/iobroker.backitup.png?downloads=true)](https://nodei.co/npm/iobroker.backitup/)
 
-This adapter uses the service `Sentry.io` to automatically report exceptions and code errors and new device schemas to me as the developer. More details see below!
+This adapter uses the service `Sentry.io` to automatically report exceptions and code errors to me as the developer. More details see below!
 
 **************************************************************************************************************
 
@@ -37,13 +37,13 @@ This adapter uses the service `Sentry.io` to automatically report exceptions and
 ## Disclaimer
 **`ioBroker.backitup` is a backup plugin only for the smart home software ioBroker.**
 
-**It is not affiliated with or endorsed by [Nero BackItUp](https://www.nero.com/deu/products/nero-backitup/?vlang=en) (a Tool backup under Windows-Systems).**
+**It is not affiliated with or endorsed by [Nero BackItUp](https://www.nero.com/deu/products/nero-backitup/?vlang=en) (a backup tool for Windows systems).**
 
 **This personal project `ioBroker.backitup` is maintained in spare time and has no business goal.**
 
 **************************************************************************************************************
 
-`ioBroker.backitup` ermöglicht die Sicherung und Wiederherstellung deiner ioBroker Installation und anderen Systemen, wie Datenbanken, Zigbee, Skripten und vielen mehr.
+`ioBroker.backitup` ermöglicht die Sicherung und Wiederherstellung der ioBroker-Installation und anderer Systeme wie Datenbanken, Zigbee, Skripte und vieles mehr.
 
 :de: [Deutsche Beschreibung](https://github.com/simatec/ioBroker.backitup/wiki/ioBroker.backitup-Wiki-Deutsch)
 
@@ -55,7 +55,7 @@ This adapter uses the service `Sentry.io` to automatically report exceptions and
 `Sentry.io` is a service for developers to get an overview about errors from their applications. And exactly this is implemented in this adapter.
 
 When the adapter crashes or another Code error happens, this error message that also appears in the ioBroker log is submitted to Sentry.
-When you allow iobroker GmbH to collect diagnostic data, then also your installation ID (this is just a unique ID **without** any additional infos about you, email, name or such) is included. This allows Sentry to group errors and show how many unique users are affected by such an error. All of this helps me to provide error-free adapters that basically never crash.
+When you allow ioBroker GmbH to collect diagnostic data, then also your installation ID (this is just a unique ID **without** any additional infos about you, email, name or such) is included. This allows Sentry to group errors and show how many unique users are affected by such an error. All of this helps me to provide error-free adapters that basically never crash.
 
 ## Messages for scripts and AI agents
 `sendTo('backitup.0', 'help', {})` answers with a description of the messages and states of the adapter for AI agents (e.g. pi-agent) and script authors; the answer lists all commands with `write` (whether a command changes something).
@@ -65,6 +65,7 @@ When you allow iobroker GmbH to collect diagnostic data, then also your installa
 
 ## Changelog
 ### **WORK IN PROGRESS**
+* (@Apollon77) Revised all texts and the translations
 * (Eistee82) System health: no warning about local backups only, if the backup directory lies on a network share that was mounted by the system (fstab, bind mount of a container, symbolic link)
 * (@GermanBluefox) Redundant pair of js-controller: only the host that is the master makes backups. A backup of ioBroker or Redis cannot be restored as long as the host belongs to a pair, as the other host would take over
 
@@ -85,7 +86,7 @@ When you allow iobroker GmbH to collect diagnostic data, then also your installa
 
 ### 5.0.3 (2026-11-29)
 * (bluefox) Added the message "help": a description of all messages for AI agents (e.g. pi-agent), and common.supportedMessages.help
-* (hobbyquaker) backup openccu-lite through its backup API
+* (hobbyquaker) Backup of openccu-lite through its backup API
 * (simatec) Dependencies updated
 
 ### 5.0.2 (2026-11-15)
@@ -98,7 +99,7 @@ When you allow iobroker GmbH to collect diagnostic data, then also your installa
 * (simatec) Dependencies updated
 
 ### 5.0.1 (2026-11-09)
-* (simatec) Fix download of backups from a NAS ("Copy" mode, and CIFS / NFS when the file is not in the mounted directory)
+* (simatec) Fix download of backups from a NAS ("Copy locally" mode, and CIFS / NFS when the file is not in the mounted directory)
 * (simatec) CCU backups in an own NAS directory (CIFS / NFS) are listed and can be downloaded
 * (simatec) Fix Discord notification ("Cannot read properties of undefined (reading 'sendTo')")
 * (simatec) Tab: restore console, restore log, backup log and loading the BackItUp settings in the new design

@@ -30,7 +30,7 @@
             md: 6,
             lg: 4,
             xl: 4,
-            help: 'Source type',
+            help: 'Data source',
             options: [
                 {
                     label: 'Local',
