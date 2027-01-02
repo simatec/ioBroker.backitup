@@ -127,7 +127,7 @@ describe('Storage of a backup in the history', () => {
         it('lists the storages of the settings without looking at the mounts', async () => {
             system(true);
             assert.deepStrictEqual(await storages(['cifs']), ['NAS: Yes']);
-            assert.deepStrictEqual(await storages(['ftp', 'dropbox']), ['Dropbox: Yes', 'FTP-Backup: Yes']);
+            assert.deepStrictEqual(await storages(['ftp', 'dropbox']), ['Dropbox: Yes', 'FTP: Yes']);
             assert.deepStrictEqual(lookups, []);
         });
     });

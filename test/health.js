@@ -84,7 +84,7 @@ describe('Findings for the system health of admin', () => {
         );
         assert.strictEqual(
             findings[2].message.de,
-            'Das letzte Backup „Homematic CCU“ wurde erstellt, aber der Teil „clean“ ist fehlgeschlagen: EACCES',
+            'Die letzte Sicherung „Homematic CCU“ wurde erstellt, aber der Teil „clean“ ist fehlgeschlagen: EACCES',
         );
     });
 

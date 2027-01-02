@@ -23,7 +23,7 @@
         },
         zigbee2mqttType: {
             type: 'select',
-            label: 'Source type',
+            label: 'Data source',
             xs: 12,
             sm: 9,
             md: 6,
