@@ -251,6 +251,7 @@
     "WebDAV: Yes": "WebDAV: так",
     "Google Drive: Yes": "Google Drive: так",
     "Only stored locally": "Збережено лише локально",
+    "NAS / mounted by the system": "NAS / змонтовано системою",
     "Onedrive: Yes": "OneDrive: так",
     "Backup error on: ": "Помилка резервного копіювання: ",
     "New %e Backup created on %t": "Нову резервну копію %e створено %t",

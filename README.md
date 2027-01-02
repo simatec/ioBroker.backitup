@@ -64,6 +64,9 @@ When you allow ioBroker GmbH to collect diagnostic data, then also your installa
 <!-- ### **WORK IN PROGRESS** -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+* (Eistee82) History: a backup is listed as "NAS / mounted by the system" instead of "Only stored locally", if the backup directory lies on a network share that was mounted by the system
+
 ### 5.0.6 (2027-01-01)
 * (@Apollon77) Revised all texts and the translations
 * (Eistee82) System health: no warning about local backups only, if the backup directory lies on a network share that was mounted by the system (fstab, bind mount of a container, symbolic link)

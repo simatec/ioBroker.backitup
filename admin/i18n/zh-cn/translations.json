@@ -251,6 +251,7 @@
     "WebDAV: Yes": "WebDAV：是",
     "Google Drive: Yes": "Google Drive：是",
     "Only stored locally": "仅存储在本地",
+    "NAS / mounted by the system": "NAS / 由系统挂载",
     "Onedrive: Yes": "OneDrive：是",
     "Backup error on: ": "备份出错： ",
     "New %e Backup created on %t": "已于 %t 创建新的 %e 备份",

@@ -251,6 +251,7 @@
     "WebDAV: Yes": "WebDAV: Ja",
     "Google Drive: Yes": "Google Drive: Ja",
     "Only stored locally": "Alleen lokaal opgeslagen",
+    "NAS / mounted by the system": "NAS / door het systeem gekoppeld",
     "Onedrive: Yes": "OneDrive: Ja",
     "Backup error on: ": "Back-upfout bij: ",
     "New %e Backup created on %t": "Nieuwe back-up van het type %e gemaakt op %t",
